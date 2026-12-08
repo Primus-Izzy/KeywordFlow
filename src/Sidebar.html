@@ -4,7 +4,7 @@
     <base target="_top">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>KeywordFlow - SEO Keyword Tracker</title>
+    <title>KeywordFlow - Keyword Tracking Worksheet</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
@@ -14,8 +14,8 @@
         .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
         .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
         .header p { font-size: 12px; color: #5f6368; }
-        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; overflow-x: auto; }
-        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 11px; white-space: nowrap; min-width: 60px; }
+        .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; }
+        .tab { flex: 1 1 60px; padding: 10px 6px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 11px; white-space: nowrap; }
         .tab:hover { background-color: #f8f9fa; }
         .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
         .tab-content { display: none; }
@@ -25,6 +25,9 @@
         .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; font-family: inherit; }
         .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
         .form-textarea { resize: vertical; min-height: 80px; }
+        .form-check { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+        .form-check input { margin-top: 3px; }
+        .form-check label { font-size: 13px; font-weight: 500; color: #3c4043; }
         .input-group { display: flex; gap: 8px; }
         .input-group .form-input { flex: 1; }
         .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
@@ -45,15 +48,9 @@
         .stat-card { background-color: #f8f9fa; border-radius: 8px; padding: 12px; text-align: center; }
         .stat-number { font-size: 24px; font-weight: 600; color: #1a73e8; margin-bottom: 4px; }
         .stat-label { font-size: 12px; color: #5f6368; }
-        .competitor-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
-        .competitor-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
-        .competitor-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
-        .competitor-name { font-weight: 500; margin-bottom: 4px; }
-        .competitor-stats { font-size: 12px; color: #5f6368; }
         .keyword-suggestion { display: flex; align-items: center; padding: 8px; border-radius: 4px; margin-bottom: 4px; background-color: #f8f9fa; }
         .keyword-suggestion:hover { background-color: #e8f0fe; cursor: pointer; }
         .keyword-text { flex: 1; font-size: 13px; }
-        .keyword-volume { font-size: 12px; color: #5f6368; margin-left: 8px; }
         .keyword-add { cursor: pointer; color: #1a73e8; }
         .report-section { margin-bottom: 20px; }
         .report-title { font-weight: 600; margin-bottom: 8px; color: #3c4043; }
@@ -66,15 +63,22 @@
         .page-1 { color: #1a73e8; }
         .page-2-3 { color: #fbbc04; }
         .not-ranking { color: #ea4335; }
-        .automation-status { padding: 12px; border-radius: 6px; margin-bottom: 16px; text-align: center; }
-        .automation-status.enabled { background-color: #e6f4ea; color: #137333; }
-        .automation-status.disabled { background-color: #fce8e6; color: #d93025; }
-        .progress-bar { width: 100%; height: 8px; background-color: #e8eaed; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-        .progress-fill { height: 100%; background-color: #1a73e8; transition: width 0.3s ease; }
-        .keyword-list { max-height: 200px; overflow-y: auto; border: 1px solid #dadce0; border-radius: 4px; padding: 8px; background-color: #fafafa; }
-        .keyword-item { display: flex; align-items: center; padding: 4px 8px; border-radius: 4px; margin-bottom: 2px; background-color: white; }
-        .keyword-item:hover { background-color: #f0f0f0; }
-        .keyword-remove { color: #ea4335; cursor: pointer; margin-left: auto; }
+        .notice { background-color: #fef7e0; color: #614a00; border-left: 4px solid #fbbc04; padding: 10px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 16px; }
+        .notice strong { display: block; margin-bottom: 4px; }
+        .panel { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 16px; }
+        .panel-title { font-weight: 600; font-size: 13px; color: #3c4043; margin-bottom: 8px; }
+        .entry-card { border: 1px solid #e8eaed; border-left: 3px solid #dadce0; border-radius: 4px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+        .entry-card.change-up { border-left-color: #34a853; }
+        .entry-card.change-down { border-left-color: #ea4335; }
+        .entry-card.change-flat { border-left-color: #1a73e8; }
+        .entry-card.change-none { border-left-color: #dadce0; }
+        .entry-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 2px; }
+        .entry-note { color: #5f6368; margin-top: 4px; }
+        .muted { color: #5f6368; font-size: 12px; }
+        .badge { font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 10px; background-color: #f1f3f4; color: #3c4043; white-space: nowrap; }
+        .badge-up { background-color: #e6f4ea; color: #137333; }
+        .badge-down { background-color: #fce8e6; color: #c5221f; }
+        .badge-flat { background-color: #e8f0fe; color: #1967d2; }
         .hidden { display: none !important; }
         .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
         .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
@@ -86,126 +90,73 @@
     <div class="container">
         <div class="header">
             <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">search</i>KeywordFlow</h1>
-            <p>SEO Keyword Tracking Dashboard</p>
+            <p>Keyword Tracking Worksheet</p>
+        </div>
+
+        <div class="notice">
+            <strong>KeywordFlow does not invent rankings.</strong>
+            There is no free Google ranking API available to Apps Script, and scraping
+            Google results breaks their Terms of Service. Positions, search volume,
+            difficulty and traffic are never estimated or guessed — you record the
+            positions you observe, and every figure here is either something you
+            entered or the difference between two of your own entries.
         </div>
 
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('track')">Track</div>
-            <div class="tab" onclick="switchTab('competitors')">Competitors</div>
-            <div class="tab" onclick="switchTab('research')">Research</div>
+            <div class="tab active" onclick="switchTab('list')">Keywords</div>
+            <div class="tab" onclick="switchTab('ideas')">Ideas</div>
+            <div class="tab" onclick="switchTab('history')">History</div>
+            <div class="tab" onclick="switchTab('groups')">Groups</div>
+            <div class="tab" onclick="switchTab('rivals')">Rivals</div>
             <div class="tab" onclick="switchTab('reports')">Reports</div>
-            <div class="tab" onclick="switchTab('automation')">Auto</div>
             <div class="tab" onclick="switchTab('settings')">Settings</div>
         </div>
 
-        <!-- Keyword Tracking Tab -->
-        <div id="track-tab" class="tab-content active">
+        <!-- Keyword List Tab -->
+        <div id="list-tab" class="tab-content active">
             <div class="form-group">
-                <label class="form-label">Target Domain:</label>
+                <button class="btn btn-secondary btn-full" onclick="setupSheet()" id="setup-btn">
+                    <i class="material-icons">grid_on</i>
+                    Set Up Tracking Sheet
+                </button>
+                <div class="help-text">Creates or updates the "KeywordFlow Tracking" sheet: Keyword, Domain, Position, Ranking URL, Notes, Last Updated, Intent, Topic, plus one column per competitor. Existing columns are never overwritten.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="track-domain">Domain:</label>
                 <input type="text" class="form-input" id="track-domain" placeholder="example.com">
-                <div class="help-text">Enter your website domain (without http://)</div>
+                <div class="help-text">The domain these keywords belong to (without http://)</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Keywords to Track:</label>
+                <label class="form-label" for="track-keywords">Keywords:</label>
                 <textarea class="form-textarea" id="track-keywords" placeholder="Enter keywords, one per line"></textarea>
-                <div class="help-text">Add up to 100 keywords, one per line</div>
-            </div>
-
-            <div class="input-group">
-                <select class="form-select" id="track-location">
-                    <option value="US">United States</option>
-                    <option value="UK">United Kingdom</option>
-                    <option value="CA">Canada</option>
-                    <option value="AU">Australia</option>
-                    <option value="DE">Germany</option>
-                    <option value="FR">France</option>
-                </select>
-                <select class="form-select" id="track-language">
-                    <option value="en">English</option>
-                    <option value="es">Spanish</option>
-                    <option value="fr">French</option>
-                    <option value="de">German</option>
-                    <option value="it">Italian</option>
-                </select>
+                <div class="help-text">One per line. Added with a blank Position for you to fill in.</div>
             </div>
 
             <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="write-to-sheet" checked>
-                    Write results to sheet
-                </label>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="startKeywordTracking()" id="track-btn">
-                    <i class="material-icons">track_changes</i>
-                    Track Keywords
+                <button class="btn btn-primary btn-full" onclick="addKeywordsToSheet()" id="track-btn">
+                    <i class="material-icons">playlist_add</i>
+                    Add Keywords to Sheet
                 </button>
-            </div>
-
-            <div id="tracking-progress" class="hidden">
-                <div class="report-content">
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <i class="material-icons" style="font-size: 16px;">hourglass_empty</i>
-                        <span>Tracking keywords...</span>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="track-progress-bar"></div>
-                    </div>
-                    <div id="track-status" style="font-size: 12px; color: #5f6368; margin-top: 4px;">Preparing...</div>
-                </div>
             </div>
         </div>
 
-        <!-- Competitor Analysis Tab -->
-        <div id="competitors-tab" class="tab-content">
+        <!-- Keyword Ideas Tab -->
+        <div id="ideas-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Competitor Domains:</label>
-                <textarea class="form-textarea" id="competitor-domains" placeholder="competitor1.com&#10;competitor2.com"></textarea>
-                <div class="help-text">Enter competitor domains, one per line</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Keywords to Compare:</label>
-                <textarea class="form-textarea" id="competitor-keywords" placeholder="Enter keywords, one per line"></textarea>
-                <div class="help-text">Keywords to analyze across all competitors</div>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="analyzeCompetitors()" id="competitor-btn">
-                    <i class="material-icons">analytics</i>
-                    Analyze Competitors
-                </button>
-            </div>
-
-            <div id="competitor-results" class="hidden">
-                <div class="report-section">
-                    <div class="report-title">Competitor Analysis Results</div>
-                    <div id="competitor-list"></div>
+                <label class="form-label" for="seed-keywords">Seed Keywords:</label>
+                <textarea class="form-textarea" id="seed-keywords" placeholder="Enter seed keywords, one per line"></textarea>
+                <div class="help-text">
+                    Expanded with fixed naming patterns ("best X", "X guide", "X for beginners").
+                    These are word combinations only — no search volume or competition data.
                 </div>
             </div>
-        </div>
-
-        <!-- Keyword Research Tab -->
-        <div id="research-tab" class="tab-content">
-            <div class="form-group">
-                <label class="form-label">Seed Keywords:</label>
-                <textarea class="form-textarea" id="seed-keywords" placeholder="Enter seed keywords for research"></textarea>
-                <div class="help-text">Enter base keywords to find related opportunities</div>
-            </div>
 
             <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="include-search-volume" checked>
-                    Include search volume estimates
-                </label>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="researchKeywords()" id="research-btn">
+                <button class="btn btn-primary btn-full" onclick="buildKeywordIdeas()" id="research-btn">
                     <i class="material-icons">lightbulb</i>
-                    Research Keywords
+                    Generate Keyword Ideas
                 </button>
             </div>
 
@@ -213,7 +164,7 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-number" id="total-suggestions">0</div>
-                        <div class="stat-label">Suggestions</div>
+                        <div class="stat-label">Ideas</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-number" id="related-keywords">0</div>
@@ -222,14 +173,229 @@
                 </div>
 
                 <div class="report-section">
-                    <div class="report-title">Keyword Suggestions</div>
+                    <div class="report-title">Keyword Ideas</div>
                     <div id="keyword-suggestions"></div>
                 </div>
 
                 <div class="report-section">
-                    <div class="report-title">Long-tail Keywords</div>
+                    <div class="report-title">Long-tail Ideas</div>
                     <div id="longtail-keywords"></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Position History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="help-text" id="history-context">Dates are written and shown in the timezone and format set on the Settings tab.</div>
+
+            <div class="form-group" style="margin-top: 12px;">
+                <label class="form-label" for="history-keyword">Keyword:</label>
+                <select class="form-select" id="history-keyword" onchange="loadKeywordHistory()"></select>
+                <div class="help-text">The keyword rows on your tracking sheet.
+                    <span class="keyword-add" onclick="refreshKeywordPickers()">Refresh list</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Log a check you made yourself</div>
+
+                <div class="form-group">
+                    <label class="form-label" for="check-date">Date of the check:</label>
+                    <input type="date" class="form-input" id="check-date">
+                    <div class="help-text">Leave blank for today in your chosen timezone.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="check-status">What you observed:</label>
+                    <select class="form-select" id="check-status">
+                        <option value="ranking">Ranking — I saw a position</option>
+                        <option value="not ranking">Not ranking — I looked and it was not there</option>
+                        <option value="not checked">Not checked — I did not look this time</option>
+                    </select>
+                    <div class="help-text">"Not ranking" and "not checked" are recorded as themselves. They are never stored as position 0 or 100.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="check-position">Position you saw:</label>
+                    <input type="number" class="form-input" id="check-position" min="1" step="1" placeholder="e.g. 7">
+                    <div class="help-text">Whole number, 1 = top organic result. Only used when the status is "ranking".</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="check-notes">Notes (optional):</label>
+                    <textarea class="form-textarea" id="check-notes" placeholder="Anything you want to remember about this check"></textarea>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="logCheck()" id="log-check-btn">
+                    <i class="material-icons">history_edu</i>
+                    Log This Check
+                </button>
+                <div class="help-text">Appends one row to the "KeywordFlow History" sheet. Nothing already logged is ever changed.</div>
+            </div>
+
+            <div class="panel" id="serp-check-panel">
+                <div class="panel-title">SerpApi check (optional, paid, your own account)</div>
+                <div class="help-text" id="serp-check-state">Off. Add your own SerpApi key on the Settings tab to enable it.</div>
+                <button class="btn btn-secondary btn-full" onclick="runSerpApiCheck()" id="serp-check-btn" style="margin-top: 8px;" disabled>
+                    <i class="material-icons">cloud_download</i>
+                    Fetch Position With My SerpApi Key
+                </button>
+                <div class="help-text">One SerpApi search per click, billed to your SerpApi account. The result is written to the history sheet with source "api".</div>
+            </div>
+
+            <div class="report-section">
+                <div class="report-title">History for this keyword</div>
+                <div id="history-entries" class="report-content">Choose a keyword to see the checks you logged.</div>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-secondary btn-full" onclick="writeHistoryReport()" id="history-report-btn">
+                    <i class="material-icons">table_chart</i>
+                    Write History Report Sheet
+                </button>
+                <div class="help-text">Writes one row per keyword to "KeywordFlow History Report": checks logged, first and latest entry, and the movement between your last two observations.</div>
+            </div>
+        </div>
+
+        <!-- Groups Tab -->
+        <div id="groups-tab" class="tab-content">
+            <div class="panel">
+                <div class="panel-title">Assign intent and topic</div>
+                <div class="help-text">Intent is never guessed from the keyword text — it is only ever the one you pick here.</div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label class="form-label" for="assign-scope">Rows to change:</label>
+                    <select class="form-select" id="assign-scope">
+                        <option value="filter">Rows matching the filter below</option>
+                        <option value="selection">The rows I selected on the tracking sheet</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-filter">Keyword contains:</label>
+                    <input type="text" class="form-input" id="assign-filter" placeholder="leave blank for all keywords">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-domain">Domain is exactly:</label>
+                    <input type="text" class="form-input" id="assign-domain" placeholder="leave blank for any domain">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-intent-mode">Intent action:</label>
+                    <select class="form-select" id="assign-intent-mode">
+                        <option value="keep">Leave intent unchanged</option>
+                        <option value="set">Set intent to</option>
+                        <option value="clear">Clear intent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-intent">Intent:</label>
+                    <select class="form-select" id="assign-intent">
+                        <option value="informational">informational</option>
+                        <option value="navigational">navigational</option>
+                        <option value="commercial">commercial</option>
+                        <option value="transactional">transactional</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-topic-mode">Topic action:</label>
+                    <select class="form-select" id="assign-topic-mode">
+                        <option value="keep">Leave topic unchanged</option>
+                        <option value="set">Set topic to</option>
+                        <option value="clear">Clear topic</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-topic">Topic label:</label>
+                    <input type="text" class="form-input" id="assign-topic" placeholder="e.g. pricing pages">
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="applyGrouping()" id="assign-btn">
+                    <i class="material-icons">label</i>
+                    Apply to Matching Rows
+                </button>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-secondary btn-full" onclick="loadGroups()" id="groups-btn">
+                    <i class="material-icons">refresh</i>
+                    Refresh Group Views
+                </button>
+            </div>
+
+            <div class="report-section">
+                <div class="report-title">By intent</div>
+                <div id="groups-intent" class="report-content">No groups loaded yet.</div>
+            </div>
+
+            <div class="report-section">
+                <div class="report-title">By topic</div>
+                <div id="groups-topic" class="report-content">No groups loaded yet.</div>
+            </div>
+        </div>
+
+        <!-- Competitors Tab -->
+        <div id="rivals-tab" class="tab-content">
+            <div class="help-text">Each competitor gets one column on the tracking sheet. You fill those cells in yourself — KeywordFlow never writes a competitor position and never fills in a blank cell.</div>
+
+            <div class="form-group" style="margin-top: 12px;">
+                <label class="form-label" for="competitor-name">Add a competitor:</label>
+                <input type="text" class="form-input" id="competitor-name" placeholder="competitor.com">
+                <button class="btn btn-primary btn-full" onclick="addCompetitorName()" id="add-competitor-btn" style="margin-top: 8px;">
+                    <i class="material-icons">group_add</i>
+                    Add Competitor Column
+                </button>
+            </div>
+
+            <div class="report-section">
+                <div class="report-title">Your competitors</div>
+                <div id="competitor-list" class="report-content">No competitors yet.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Rename a competitor</div>
+                <div class="form-group">
+                    <label class="form-label" for="rename-competitor-old">Competitor:</label>
+                    <select class="form-select" id="rename-competitor-old"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="rename-competitor-new">New name:</label>
+                    <input type="text" class="form-input" id="rename-competitor-new" placeholder="new-name.com">
+                </div>
+                <button class="btn btn-secondary btn-full" onclick="renameCompetitorName()" id="rename-competitor-btn">
+                    <i class="material-icons">drive_file_rename_outline</i>
+                    Rename (Keeps the Data)
+                </button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Remove a competitor</div>
+                <div class="form-group">
+                    <label class="form-label" for="remove-competitor-name">Competitor:</label>
+                    <select class="form-select" id="remove-competitor-name"></select>
+                </div>
+                <button class="btn btn-danger btn-full" onclick="removeCompetitorName()" id="remove-competitor-btn">
+                    <i class="material-icons">delete_forever</i>
+                    Delete Competitor and Its Column
+                </button>
+                <div class="help-text">This deletes the column and everything in it. You will be asked to confirm YES/NO, and the confirmation names the competitor, the column letter and how many filled cells will go.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Compare one keyword</div>
+                <div class="form-group">
+                    <label class="form-label" for="compare-keyword">Keyword:</label>
+                    <select class="form-select" id="compare-keyword"></select>
+                </div>
+                <button class="btn btn-secondary btn-full" onclick="compareCompetitors()" id="compare-btn">
+                    <i class="material-icons">compare_arrows</i>
+                    Show My Position vs Theirs
+                </button>
+                <div id="comparison-results" style="margin-top: 12px;"></div>
             </div>
         </div>
 
@@ -238,8 +404,9 @@
             <div class="form-group">
                 <button class="btn btn-primary btn-full" onclick="generateReport()" id="report-btn">
                     <i class="material-icons">assessment</i>
-                    Generate SEO Report
+                    Summarise My Recorded Positions
                 </button>
+                <div class="help-text">Reads the Position column of the tracking sheet. Rows you left blank are counted separately.</div>
             </div>
 
             <div id="report-results" class="hidden">
@@ -268,13 +435,13 @@
                         <div class="ranking-label">Page 2-3</div>
                     </div>
                     <div class="ranking-item">
-                        <div class="ranking-count not-ranking" id="not-ranking">0</div>
-                        <div class="ranking-label">Not Found</div>
+                        <div class="ranking-count not-ranking" id="blank-positions">0</div>
+                        <div class="ranking-label">Not Recorded</div>
                     </div>
                 </div>
 
                 <div class="report-section">
-                    <div class="report-title">Top Performing Keywords</div>
+                    <div class="report-title">Top Recorded Positions</div>
                     <div class="report-content" id="top-keywords">No data available</div>
                 </div>
 
@@ -285,83 +452,33 @@
             </div>
         </div>
 
-        <!-- Automation Tab -->
-        <div id="automation-tab" class="tab-content">
-            <div id="automation-status" class="automation-status disabled">
-                <strong>Automated Tracking: Disabled</strong><br>
-                <span id="automation-details">Set up automated keyword tracking below</span>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Tracking Frequency:</label>
-                <select class="form-select" id="automation-frequency">
-                    <option value="manual">Manual Only</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Update Time (Hour):</label>
-                <input type="number" class="form-input" id="automation-hour" min="0" max="23" value="9">
-                <div class="help-text">Hour of day for automated updates (0-23)</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Keywords for Automation:</label>
-                <div class="keyword-list" id="automation-keywords">
-                    <div style="text-align: center; color: #5f6368; padding: 20px;">
-                        No keywords added for automation
-                    </div>
-                </div>
-                <div style="margin-top: 8px;">
-                    <input type="text" class="form-input" id="new-automation-keyword" placeholder="Add keyword">
-                    <button class="btn btn-secondary btn-small" onclick="addAutomationKeyword()" style="margin-top: 4px;">
-                        <i class="material-icons">add</i>Add Keyword
-                    </button>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="setupAutomation()">
-                    <i class="material-icons">schedule</i>
-                    Save Automation Settings
-                </button>
-            </div>
-        </div>
-
         <!-- Settings Tab -->
         <div id="settings-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Default Domain:</label>
+                <label class="form-label" for="default-domain">Default Domain:</label>
                 <input type="text" class="form-input" id="default-domain" placeholder="yoursite.com">
-            </div>
-
-            <div class="input-group">
-                <select class="form-select" id="default-location">
-                    <option value="US">United States</option>
-                    <option value="UK">United Kingdom</option>
-                    <option value="CA">Canada</option>
-                    <option value="AU">Australia</option>
-                </select>
-                <select class="form-select" id="default-language">
-                    <option value="en">English</option>
-                    <option value="es">Spanish</option>
-                    <option value="fr">French</option>
-                    <option value="de">German</option>
-                </select>
+                <div class="help-text">Pre-fills the Domain field on the Keywords tab.</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Max Keywords per Track:</label>
+                <label class="form-label" for="max-keywords">Max Keywords per Add:</label>
                 <input type="number" class="form-input" id="max-keywords" min="1" max="500" value="100">
             </div>
 
             <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="notifications-enabled" checked>
-                    Enable email notifications for automated tracking
-                </label>
+                <label class="form-label" for="setting-timezone">Timezone for dates:</label>
+                <input type="text" class="form-input" id="setting-timezone" placeholder="Europe/Lisbon">
+                <div class="help-text" id="timezone-help">IANA zone name, for example Africa/Lagos, Asia/Kolkata, America/Sao_Paulo or UTC.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="setting-date-format">Date format:</label>
+                <select class="form-select" id="setting-date-format">
+                    <option value="yyyy-MM-dd">yyyy-MM-dd (ISO)</option>
+                    <option value="dd/MM/yyyy">dd/MM/yyyy</option>
+                    <option value="MM/dd/yyyy">MM/dd/yyyy</option>
+                </select>
+                <div class="help-text">Used for every date KeywordFlow writes or shows. History rows also keep an ISO date column so sorting is unambiguous.</div>
             </div>
 
             <div class="form-group">
@@ -370,14 +487,65 @@
                     Save Settings
                 </button>
             </div>
+
+            <div class="panel">
+                <div class="panel-title">Optional: your own SerpApi key</div>
+
+                <div class="notice">
+                    <strong>This is a paid third-party service, billed to you.</strong>
+                    SerpApi (serpapi.com) is not provided, resold or subsidised by KeywordFlow.
+                    You need your own SerpApi account and plan. Each keyword you check here
+                    costs you exactly one SerpApi search from your own quota. Leave this off
+                    and KeywordFlow makes no external requests at all.
+                </div>
+
+                <div class="form-check">
+                    <input type="checkbox" id="serp-enabled">
+                    <label for="serp-enabled">Enable SerpApi checks with my key</label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="serp-api-key">SerpApi key:</label>
+                    <input type="password" class="form-input" id="serp-api-key" placeholder="paste your key" autocomplete="off">
+                    <div class="help-text" id="serp-key-state">No key stored. The key is kept in your own user properties, never in a sheet, and is never shown back in full.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="serp-country">Country code (gl):</label>
+                    <input type="text" class="form-input" id="serp-country" placeholder="e.g. ng, br, de, in">
+                    <div class="help-text">Passed straight through to SerpApi. There is no default country.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="serp-language">Language code (hl):</label>
+                    <input type="text" class="form-input" id="serp-language" placeholder="e.g. en, pt, de, hi">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="serp-location">Location (optional):</label>
+                    <input type="text" class="form-input" id="serp-location" placeholder="e.g. Lagos, Nigeria">
+                    <div class="help-text">Passed as SerpApi's location parameter.</div>
+                </div>
+
+                <button class="btn btn-success btn-full" onclick="saveSerpSettings()" id="serp-save-btn">
+                    <i class="material-icons">save</i>
+                    Save SerpApi Settings
+                </button>
+                <button class="btn btn-secondary btn-full" onclick="clearSerpKey()" id="serp-clear-btn" style="margin-top: 8px;">
+                    <i class="material-icons">key_off</i>
+                    Delete Stored Key
+                </button>
+            </div>
         </div>
 
         <div id="status-message"></div>
     </div>
 
     <script>
-        let automationKeywords = [];
         let currentSettings = {};
+        let trackedKeywords = [];
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -385,26 +553,52 @@
             event.target.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
 
-            if (tabName === 'automation') {
-                loadAutomationStatus();
-            } else if (tabName === 'settings') {
+            if (tabName === 'settings') {
                 loadSettings();
+                loadSerpApiSettings();
             } else if (tabName === 'reports') {
                 generateReport();
+            } else if (tabName === 'history') {
+                refreshKeywordPickers();
+                loadSerpApiSettings();
+            } else if (tabName === 'groups') {
+                loadGroups();
+            } else if (tabName === 'rivals') {
+                loadCompetitors();
+                refreshKeywordPickers();
             }
         }
 
-        function startKeywordTracking() {
+        function setupSheet() {
+            document.getElementById('setup-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('setup-btn').disabled = false;
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage('Setup failed: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('setup-btn').disabled = false;
+                    onError(error);
+                })
+                .setupKeywordSheet();
+        }
+
+        function addKeywordsToSheet() {
             const domain = document.getElementById('track-domain').value.trim();
             const keywordsText = document.getElementById('track-keywords').value.trim();
-            
+
             if (!domain) {
                 showMessage('Please enter your domain.', 'error');
                 return;
             }
-            
+
             if (!keywordsText) {
-                showMessage('Please enter keywords to track.', 'error');
+                showMessage('Please enter at least one keyword.', 'error');
                 return;
             }
 
@@ -414,108 +608,61 @@
                 return;
             }
 
-            const config = {
-                keywords: keywords,
-                domain: domain,
-                location: document.getElementById('track-location').value,
-                language: document.getElementById('track-language').value,
-                writeToSheet: document.getElementById('write-to-sheet').checked
-            };
-
-            document.getElementById('track-btn').disabled = true;
-            document.getElementById('tracking-progress').classList.remove('hidden');
-            document.getElementById('track-status').textContent = `Tracking ${keywords.length} keywords...`;
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    document.getElementById('track-btn').disabled = false;
-                    document.getElementById('tracking-progress').classList.add('hidden');
-                    
-                    if (result.success) {
-                        showMessage(`Successfully tracked ${result.totalTracked} keywords for ${result.domain}`, 'success');
-                    } else {
-                        showMessage('Tracking failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler((error) => {
-                    document.getElementById('track-btn').disabled = false;
-                    document.getElementById('tracking-progress').classList.add('hidden');
-                    onError(error);
-                })
-                .trackKeywords(config);
-        }
-
-        function analyzeCompetitors() {
-            const competitorsText = document.getElementById('competitor-domains').value.trim();
-            const keywordsText = document.getElementById('competitor-keywords').value.trim();
-            
-            if (!competitorsText || !keywordsText) {
-                showMessage('Please enter both competitor domains and keywords.', 'error');
+            const maxKeywords = currentSettings.maxKeywords || 100;
+            if (keywords.length > maxKeywords) {
+                showMessage(`That is ${keywords.length} keywords; the current limit is ${maxKeywords}. Raise it in Settings or add fewer.`, 'error');
                 return;
             }
 
-            const competitors = competitorsText.split('\n').filter(c => c.trim());
-            const keywords = keywordsText.split('\n').filter(k => k.trim());
-
-            const config = {
-                competitors: competitors,
-                keywords: keywords
-            };
-
-            document.getElementById('competitor-btn').disabled = true;
+            document.getElementById('track-btn').disabled = true;
 
             google.script.run
                 .withSuccessHandler((result) => {
-                    document.getElementById('competitor-btn').disabled = false;
-                    
+                    document.getElementById('track-btn').disabled = false;
+
                     if (result.success) {
-                        displayCompetitorAnalysis(result.analysis);
-                        document.getElementById('competitor-results').classList.remove('hidden');
-                        showMessage('Competitor analysis complete', 'success');
+                        showMessage(result.message, 'success');
+                        document.getElementById('track-keywords').value = '';
                     } else {
-                        showMessage('Analysis failed: ' + result.error, 'error');
+                        showMessage('Could not add keywords: ' + result.error, 'error');
                     }
                 })
                 .withFailureHandler((error) => {
-                    document.getElementById('competitor-btn').disabled = false;
+                    document.getElementById('track-btn').disabled = false;
                     onError(error);
                 })
-                .analyzeCompetitors(config);
+                .addKeywords({ keywords: keywords, domain: domain });
         }
 
-        function researchKeywords() {
+        function buildKeywordIdeas() {
             const seedKeywordsText = document.getElementById('seed-keywords').value.trim();
-            
+
             if (!seedKeywordsText) {
-                showMessage('Please enter seed keywords for research.', 'error');
+                showMessage('Please enter seed keywords.', 'error');
                 return;
             }
 
             const seedKeywords = seedKeywordsText.split('\n').filter(k => k.trim());
-            const config = {
-                seedKeywords: seedKeywords,
-                includeSearchVolume: document.getElementById('include-search-volume').checked
-            };
 
             document.getElementById('research-btn').disabled = true;
 
             google.script.run
                 .withSuccessHandler((result) => {
                     document.getElementById('research-btn').disabled = false;
-                    
+
                     if (result.success) {
-                        displayKeywordResearch(result.research);
+                        displayKeywordIdeas(result.ideas);
                         document.getElementById('research-results').classList.remove('hidden');
-                        showMessage('Keyword research complete', 'success');
+                        showMessage(`Generated ${result.ideas.totalIdeas} keyword ideas`, 'success');
                     } else {
-                        showMessage('Research failed: ' + result.error, 'error');
+                        showMessage('Could not generate ideas: ' + result.error, 'error');
                     }
                 })
                 .withFailureHandler((error) => {
                     document.getElementById('research-btn').disabled = false;
                     onError(error);
                 })
-                .researchKeywords(config);
+                .generateKeywordIdeas({ seedKeywords: seedKeywords });
         }
 
         function generateReport() {
@@ -524,7 +671,7 @@
             google.script.run
                 .withSuccessHandler((result) => {
                     document.getElementById('report-btn').disabled = false;
-                    
+
                     if (result.success) {
                         displaySEOReport(result.report);
                         document.getElementById('report-results').classList.remove('hidden');
@@ -536,182 +683,504 @@
                     document.getElementById('report-btn').disabled = false;
                     onError(error);
                 })
-                .generateSEOReport({});
+                .generateSEOReport();
         }
 
-        function displayCompetitorAnalysis(analysis) {
-            const competitorList = document.getElementById('competitor-list');
-            competitorList.innerHTML = '';
-
-            analysis.competitors.forEach(competitor => {
-                const competitorCard = document.createElement('div');
-                competitorCard.className = 'competitor-card';
-                competitorCard.innerHTML = `
-                    <div class="competitor-name">${competitor.domain}</div>
-                    <div class="competitor-stats">
-                        ${competitor.totalRankings} keywords ranking | 
-                        Avg position: ${competitor.averagePosition || 'N/A'} |
-                        Top keywords: ${competitor.topKeywords.length}
-                    </div>`;
-                competitorList.appendChild(competitorCard);
-            });
-        }
-
-        function displayKeywordResearch(research) {
-            document.getElementById('total-suggestions').textContent = research.totalSuggestions;
-            document.getElementById('related-keywords').textContent = research.relatedKeywords.length;
+        function displayKeywordIdeas(ideas) {
+            document.getElementById('total-suggestions').textContent = ideas.totalIdeas;
+            document.getElementById('related-keywords').textContent = ideas.relatedKeywords.length;
 
             const suggestionsContainer = document.getElementById('keyword-suggestions');
             suggestionsContainer.innerHTML = '';
 
-            research.suggestions.forEach(suggestion => {
-                const suggestionDiv = document.createElement('div');
-                suggestionDiv.className = 'keyword-suggestion';
-                
-                const keywordText = typeof suggestion === 'string' ? suggestion : suggestion.keyword;
-                const volume = typeof suggestion === 'object' ? suggestion.searchVolume : '';
-                
-                suggestionDiv.innerHTML = `
-                    <span class="keyword-text">${keywordText}</span>
-                    ${volume ? `<span class="keyword-volume">${volume}/mo</span>` : ''}
-                    <i class="material-icons keyword-add" onclick="addKeywordToTracker('${keywordText}')">add_circle</i>`;
-                suggestionsContainer.appendChild(suggestionDiv);
+            ideas.suggestions.concat(ideas.relatedKeywords).forEach(keyword => {
+                suggestionsContainer.appendChild(buildIdeaRow(keyword));
             });
 
             const longtailContainer = document.getElementById('longtail-keywords');
             longtailContainer.innerHTML = '';
 
-            research.longTailKeywords.forEach(keyword => {
-                const keywordDiv = document.createElement('div');
-                keywordDiv.className = 'keyword-suggestion';
-                keywordDiv.innerHTML = `
-                    <span class="keyword-text">${keyword}</span>
-                    <i class="material-icons keyword-add" onclick="addKeywordToTracker('${keyword}')">add_circle</i>`;
-                longtailContainer.appendChild(keywordDiv);
+            ideas.longTailKeywords.forEach(keyword => {
+                longtailContainer.appendChild(buildIdeaRow(keyword));
             });
+        }
+
+        function buildIdeaRow(keyword) {
+            const row = document.createElement('div');
+            row.className = 'keyword-suggestion';
+            row.innerHTML = `
+                <span class="keyword-text">${escapeHtml(keyword)}</span>
+                <i class="material-icons keyword-add" data-keyword="${escapeHtml(keyword)}" onclick="addKeywordToList(this.dataset.keyword)">add_circle</i>`;
+            return row;
         }
 
         function displaySEOReport(report) {
             document.getElementById('total-tracked').textContent = report.totalKeywords;
-            document.getElementById('avg-position').textContent = report.averagePosition;
+            document.getElementById('avg-position').textContent = report.recordedPositions > 0 ? report.averagePosition : '—';
             document.getElementById('top-rankings').textContent = report.topRankings;
             document.getElementById('page1-rankings').textContent = report.page1Rankings;
             document.getElementById('page23-rankings').textContent = report.page2Rankings + report.page3Rankings;
-            document.getElementById('not-ranking').textContent = report.notRanking;
+            document.getElementById('blank-positions').textContent = report.blankPositions;
 
             const topKeywords = document.getElementById('top-keywords');
             if (report.topKeywords && report.topKeywords.length > 0) {
-                topKeywords.innerHTML = report.topKeywords.map(kw => 
-                    `<div style="margin-bottom: 4px;"><strong>${kw.keyword}</strong> - Position ${kw.position}</div>`
+                topKeywords.innerHTML = report.topKeywords.map(kw =>
+                    `<div style="margin-bottom: 4px;"><strong>${escapeHtml(kw.keyword)}</strong> - Position ${escapeHtml(kw.position)}</div>`
                 ).join('');
             } else {
-                topKeywords.textContent = 'No top-performing keywords found';
+                topKeywords.textContent = 'No positions in the top 10 recorded yet';
             }
 
             const opportunities = document.getElementById('improvement-opportunities');
             if (report.improvementOpportunities && report.improvementOpportunities.length > 0) {
-                opportunities.innerHTML = report.improvementOpportunities.slice(0, 5).map(kw => 
-                    `<div style="margin-bottom: 4px;"><strong>${kw.keyword}</strong> - Position ${kw.position} (opportunity to improve)</div>`
+                opportunities.innerHTML = report.improvementOpportunities.slice(0, 5).map(kw =>
+                    `<div style="margin-bottom: 4px;"><strong>${escapeHtml(kw.keyword)}</strong> - Position ${escapeHtml(kw.position)} (opportunity to improve)</div>`
                 ).join('');
             } else {
-                opportunities.textContent = 'No improvement opportunities identified';
+                opportunities.textContent = 'No positions between 4 and 20 recorded yet';
             }
         }
 
-        function addKeywordToTracker(keyword) {
+        function addKeywordToList(keyword) {
             const currentKeywords = document.getElementById('track-keywords').value;
             const newKeywords = currentKeywords ? currentKeywords + '\n' + keyword : keyword;
             document.getElementById('track-keywords').value = newKeywords;
-            switchTab('track');
-            showMessage(`Added "${keyword}" to tracking list`, 'success');
+
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.getElementById('list-tab').classList.add('active');
+
+            showMessage(`Added "${keyword}" to the keyword box`, 'success');
         }
 
-        function addAutomationKeyword() {
-            const keyword = document.getElementById('new-automation-keyword').value.trim();
-            if (!keyword) return;
+        /* ---------- keyword pickers shared by History and Rivals ---------- */
 
-            if (!automationKeywords.includes(keyword)) {
-                automationKeywords.push(keyword);
-                updateAutomationKeywordsList();
-                document.getElementById('new-automation-keyword').value = '';
+        function refreshKeywordPickers() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (!result || !result.success) {
+                        trackedKeywords = [];
+                        fillKeywordSelect('history-keyword');
+                        fillKeywordSelect('compare-keyword');
+                        if (result && result.error) showMessage(result.error, 'warning');
+                        return;
+                    }
+                    trackedKeywords = result.keywords || [];
+                    fillKeywordSelect('history-keyword');
+                    fillKeywordSelect('compare-keyword');
+                })
+                .withFailureHandler(onError)
+                .listTrackedKeywords();
+        }
+
+        function fillKeywordSelect(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            const previous = select.value;
+            let html = '<option value="">— choose a keyword —</option>';
+            trackedKeywords.forEach((row) => {
+                const label = row.domain ? row.keyword + ' (' + row.domain + ')' : row.keyword;
+                html += `<option value="${escapeHtml(row.key)}">${escapeHtml(label)}</option>`;
+            });
+            select.innerHTML = html;
+            if (previous) select.value = previous;
+        }
+
+        function selectedKeyword(selectId) {
+            const key = document.getElementById(selectId).value;
+            if (!key) return null;
+            for (let i = 0; i < trackedKeywords.length; i++) {
+                if (trackedKeywords[i].key === key) return trackedKeywords[i];
             }
+            return null;
         }
 
-        function removeAutomationKeyword(keyword) {
-            automationKeywords = automationKeywords.filter(k => k !== keyword);
-            updateAutomationKeywordsList();
-        }
+        /* ---------- position history ---------- */
 
-        function updateAutomationKeywordsList() {
-            const container = document.getElementById('automation-keywords');
-            
-            if (automationKeywords.length === 0) {
-                container.innerHTML = '<div style="text-align: center; color: #5f6368; padding: 20px;">No keywords added for automation</div>';
+        function logCheck() {
+            const chosen = selectedKeyword('history-keyword');
+            if (!chosen) {
+                showMessage('Choose a keyword first.', 'error');
                 return;
             }
 
-            container.innerHTML = automationKeywords.map(keyword => `
-                <div class="keyword-item">
-                    <span>${keyword}</span>
-                    <i class="material-icons keyword-remove" onclick="removeAutomationKeyword('${keyword}')">remove_circle</i>
-                </div>`).join('');
-        }
-
-        function setupAutomation() {
-            const config = {
-                frequency: document.getElementById('automation-frequency').value,
-                hour: parseInt(document.getElementById('automation-hour').value),
-                keywords: automationKeywords,
-                domains: [document.getElementById('default-domain').value || '']
-            };
+            document.getElementById('log-check-btn').disabled = true;
 
             google.script.run
                 .withSuccessHandler((result) => {
+                    document.getElementById('log-check-btn').disabled = false;
                     if (result.success) {
                         showMessage(result.message, 'success');
-                        loadAutomationStatus();
+                        document.getElementById('check-notes').value = '';
+                        document.getElementById('check-position').value = '';
+                        loadKeywordHistory();
                     } else {
-                        showMessage('Automation setup failed: ' + result.error, 'error');
+                        showMessage(result.error, 'error');
                     }
                 })
-                .withFailureHandler(onError)
-                .setupAutomatedTracking(config);
+                .withFailureHandler((error) => {
+                    document.getElementById('log-check-btn').disabled = false;
+                    onError(error);
+                })
+                .logPositionCheck({
+                    keyword: chosen.keyword,
+                    domain: chosen.domain,
+                    date: document.getElementById('check-date').value,
+                    status: document.getElementById('check-status').value,
+                    position: document.getElementById('check-position').value,
+                    notes: document.getElementById('check-notes').value
+                });
         }
 
-        function loadAutomationStatus() {
+        function loadKeywordHistory() {
+            const chosen = selectedKeyword('history-keyword');
+            const container = document.getElementById('history-entries');
+
+            if (!chosen) {
+                container.textContent = 'Choose a keyword to see the checks you logged.';
+                return;
+            }
+
             google.script.run
-                .withSuccessHandler((settings) => {
-                    const statusDiv = document.getElementById('automation-status');
-                    const detailsSpan = document.getElementById('automation-details');
-                    
-                    if (settings.enabled) {
-                        statusDiv.className = 'automation-status enabled';
-                        statusDiv.innerHTML = '<strong>Automated Tracking: Enabled</strong><br><span id="automation-details"></span>';
-                        document.getElementById('automation-details').textContent = 
-                            `Running ${settings.frequency} at ${settings.hour}:00. Last run: ${settings.lastRun || 'Never'}`;
-                        document.getElementById('automation-frequency').value = settings.frequency;
-                        document.getElementById('automation-hour').value = settings.hour;
-                        automationKeywords = settings.keywords || [];
-                    } else {
-                        statusDiv.className = 'automation-status disabled';
-                        statusDiv.innerHTML = '<strong>Automated Tracking: Disabled</strong><br><span id="automation-details">Set up automated keyword tracking below</span>';
+                .withSuccessHandler((result) => {
+                    if (!result.success) {
+                        container.textContent = result.error;
+                        return;
                     }
-                    
-                    updateAutomationKeywordsList();
+                    renderHistory(result);
                 })
                 .withFailureHandler(onError)
-                .getAutomationSettings();
+                .getKeywordHistory({ keyword: chosen.keyword, domain: chosen.domain });
         }
+
+        function changeClass(type) {
+            if (type === 'up' || type === 'returned') return 'change-up';
+            if (type === 'down' || type === 'lost') return 'change-down';
+            if (type === 'unchanged') return 'change-flat';
+            return 'change-none';
+        }
+
+        function badgeClass(type) {
+            if (type === 'up' || type === 'returned') return 'badge badge-up';
+            if (type === 'down' || type === 'lost') return 'badge badge-down';
+            if (type === 'unchanged') return 'badge badge-flat';
+            return 'badge';
+        }
+
+        function renderHistory(result) {
+            const container = document.getElementById('history-entries');
+            const context = document.getElementById('history-context');
+            context.textContent = 'Dates are written and shown in ' + result.timezone + ' using ' + result.dateFormat + '.';
+
+            if (!result.entries || result.entries.length === 0) {
+                container.textContent = 'No checks logged for this keyword yet.';
+                return;
+            }
+
+            let html = '';
+            if (result.entries.length === 1) {
+                html += `<div class="muted" style="margin-bottom: 8px;">One check logged — no comparison yet.</div>`;
+            }
+            if (result.skipped) {
+                html += `<div class="muted" style="margin-bottom: 8px;">${escapeHtml(result.skipped)} history row(s) were skipped for not having a yyyy-MM-dd date.</div>`;
+            }
+
+            const ordered = result.entries.slice().reverse();
+            ordered.forEach((entry) => {
+                const position = entry.position === null ? escapeHtml(entry.status) : 'position ' + escapeHtml(entry.position);
+                const span = entry.changeFrom ? escapeHtml(entry.changeFrom) + ' → ' + escapeHtml(entry.changeTo) : 'first entry';
+                html += `<div class="entry-card ${escapeHtml(changeClass(entry.changeType))}">
+                    <div class="entry-head">
+                        <span>${escapeHtml(entry.date)}</span>
+                        <span class="${escapeHtml(badgeClass(entry.changeType))}">${escapeHtml(entry.changeLabel)}</span>
+                    </div>
+                    <div>${position} · source ${escapeHtml(entry.source || 'manual')}</div>
+                    <div class="muted">${span}</div>
+                    ${entry.notes ? `<div class="entry-note">${escapeHtml(entry.notes)}</div>` : ''}
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function writeHistoryReport() {
+            document.getElementById('history-report-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('history-report-btn').disabled = false;
+                    showMessage(result.success ? result.message : result.error, result.success ? 'success' : 'error');
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('history-report-btn').disabled = false;
+                    onError(error);
+                })
+                .buildHistoryReportSheet();
+        }
+
+        /* ---------- groups ---------- */
+
+        function applyGrouping() {
+            document.getElementById('assign-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('assign-btn').disabled = false;
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        loadGroups();
+                        refreshKeywordPickers();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('assign-btn').disabled = false;
+                    onError(error);
+                })
+                .assignIntentAndTopic({
+                    scope: document.getElementById('assign-scope').value,
+                    filterText: document.getElementById('assign-filter').value,
+                    filterDomain: document.getElementById('assign-domain').value,
+                    intentMode: document.getElementById('assign-intent-mode').value,
+                    intent: document.getElementById('assign-intent').value,
+                    topicMode: document.getElementById('assign-topic-mode').value,
+                    topic: document.getElementById('assign-topic').value
+                });
+        }
+
+        function loadGroups() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    const intentBox = document.getElementById('groups-intent');
+                    const topicBox = document.getElementById('groups-topic');
+
+                    if (!result.success) {
+                        intentBox.textContent = result.error;
+                        topicBox.textContent = result.error;
+                        return;
+                    }
+
+                    intentBox.innerHTML = renderGroups(result.byIntent);
+                    topicBox.innerHTML = renderGroups(result.byTopic);
+                })
+                .withFailureHandler(onError)
+                .getKeywordGroups();
+        }
+
+        function renderGroups(groups) {
+            if (!groups || groups.length === 0) return 'No keyword rows on the tracking sheet yet.';
+            return groups.map((group) =>
+                `<div class="entry-card change-none">
+                    <div class="entry-head">
+                        <span>${escapeHtml(group.label)}</span>
+                        <span class="badge">${escapeHtml(group.keywords)} keyword(s)</span>
+                    </div>
+                    <div class="muted">${escapeHtml(group.summary)}</div>
+                </div>`
+            ).join('');
+        }
+
+        /* ---------- competitors ---------- */
+
+        function loadCompetitors() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    const list = document.getElementById('competitor-list');
+
+                    if (!result.success) {
+                        list.textContent = result.error;
+                        return;
+                    }
+
+                    fillCompetitorSelect('rename-competitor-old', result.competitors);
+                    fillCompetitorSelect('remove-competitor-name', result.competitors);
+
+                    if (!result.competitors || result.competitors.length === 0) {
+                        list.textContent = 'No competitors yet. Add one above and a column appears on the tracking sheet.';
+                        return;
+                    }
+
+                    list.innerHTML = result.competitors.map((name) => {
+                        const onSheet = (result.onSheet || []).indexOf(name) !== -1;
+                        return `<div class="entry-card change-none">
+                            <div class="entry-head">
+                                <span>${escapeHtml(name)}</span>
+                                <span class="badge">${onSheet ? 'column present' : 'column missing'}</span>
+                            </div>
+                            <div class="muted">${onSheet ? 'Fill this column in yourself on the tracking sheet.' : 'Run "Set Up Tracking Sheet" to add its column.'}</div>
+                        </div>`;
+                    }).join('');
+                })
+                .withFailureHandler(onError)
+                .getCompetitors();
+        }
+
+        function fillCompetitorSelect(selectId, names) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            let html = '<option value="">— choose a competitor —</option>';
+            (names || []).forEach((name) => {
+                html += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function addCompetitorName() {
+            const name = document.getElementById('competitor-name').value.trim();
+            if (!name) {
+                showMessage('Enter the competitor name.', 'error');
+                return;
+            }
+
+            document.getElementById('add-competitor-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('add-competitor-btn').disabled = false;
+                    if (result.success) {
+                        document.getElementById('competitor-name').value = '';
+                        showMessage(result.message, 'success');
+                        loadCompetitors();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('add-competitor-btn').disabled = false;
+                    onError(error);
+                })
+                .addCompetitor({ name: name });
+        }
+
+        function renameCompetitorName() {
+            const oldName = document.getElementById('rename-competitor-old').value;
+            const newName = document.getElementById('rename-competitor-new').value.trim();
+
+            if (!oldName) {
+                showMessage('Choose the competitor to rename.', 'error');
+                return;
+            }
+            if (!newName) {
+                showMessage('Enter the new name.', 'error');
+                return;
+            }
+
+            document.getElementById('rename-competitor-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('rename-competitor-btn').disabled = false;
+                    if (result.success) {
+                        document.getElementById('rename-competitor-new').value = '';
+                        showMessage(result.message, 'success');
+                        loadCompetitors();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('rename-competitor-btn').disabled = false;
+                    onError(error);
+                })
+                .renameCompetitor({ oldName: oldName, newName: newName });
+        }
+
+        function removeCompetitorName() {
+            const name = document.getElementById('remove-competitor-name').value;
+            if (!name) {
+                showMessage('Choose the competitor to remove.', 'error');
+                return;
+            }
+
+            document.getElementById('remove-competitor-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('remove-competitor-btn').disabled = false;
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        loadCompetitors();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('remove-competitor-btn').disabled = false;
+                    onError(error);
+                })
+                .removeCompetitor({ name: name });
+        }
+
+        function compareCompetitors() {
+            const chosen = selectedKeyword('compare-keyword');
+            if (!chosen) {
+                showMessage('Choose a keyword first.', 'error');
+                return;
+            }
+
+            document.getElementById('compare-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('compare-btn').disabled = false;
+                    const box = document.getElementById('comparison-results');
+
+                    if (!result.success) {
+                        box.textContent = result.error;
+                        return;
+                    }
+
+                    let html = `<div class="entry-card change-flat">
+                        <div class="entry-head">
+                            <span>You (${escapeHtml(result.domain || 'no domain')})</span>
+                            <span class="badge badge-flat">${result.ownPosition === null ? 'no position recorded' : 'position ' + escapeHtml(result.ownPosition)}</span>
+                        </div>
+                    </div>`;
+
+                    if (!result.competitors || result.competitors.length === 0) {
+                        html += `<div class="muted">${escapeHtml(result.message || 'No competitor columns yet.')}</div>`;
+                    } else {
+                        html += result.competitors.map((competitor) =>
+                            `<div class="entry-card change-none">
+                                <div class="entry-head">
+                                    <span>${escapeHtml(competitor.name)}</span>
+                                    <span class="badge">${competitor.raw === '' ? 'blank' : escapeHtml(competitor.raw)}</span>
+                                </div>
+                                <div class="muted">Column ${escapeHtml(competitor.column)} · ${escapeHtml(competitor.gapLabel)}</div>
+                            </div>`
+                        ).join('');
+                    }
+
+                    box.innerHTML = html;
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('compare-btn').disabled = false;
+                    onError(error);
+                })
+                .getCompetitorComparison({ keyword: chosen.keyword, domain: chosen.domain });
+        }
+
+        /* ---------- settings ---------- */
 
         function loadSettings() {
             google.script.run
                 .withSuccessHandler((settings) => {
                     currentSettings = settings;
                     document.getElementById('default-domain').value = settings.defaultDomain || '';
-                    document.getElementById('default-location').value = settings.defaultLocation || 'US';
-                    document.getElementById('default-language').value = settings.defaultLanguage || 'en';
                     document.getElementById('max-keywords').value = settings.maxKeywords || 100;
-                    document.getElementById('notifications-enabled').checked = settings.notifications !== false;
+                    document.getElementById('setting-timezone').value = settings.timezone || '';
+                    document.getElementById('setting-date-format').value = settings.dateFormat || 'yyyy-MM-dd';
+                    document.getElementById('timezone-help').textContent =
+                        'IANA zone name. In effect now: ' + (settings.timezone || '') +
+                        '. This spreadsheet’s script timezone is ' + (settings.scriptTimezone || '') + '.';
+                    document.getElementById('history-context').textContent =
+                        'Dates are written and shown in ' + (settings.timezone || '') + ' using ' + (settings.dateFormat || '') + '.';
+
+                    if (settings.defaultDomain && !document.getElementById('track-domain').value) {
+                        document.getElementById('track-domain').value = settings.defaultDomain;
+                    }
                 })
                 .withFailureHandler(onError)
                 .getUserSettings();
@@ -720,21 +1189,18 @@
         function saveSettings() {
             const settings = {
                 defaultDomain: document.getElementById('default-domain').value.trim(),
-                defaultLocation: document.getElementById('default-location').value,
-                defaultLanguage: document.getElementById('default-language').value,
-                maxKeywords: parseInt(document.getElementById('max-keywords').value),
-                notifications: document.getElementById('notifications-enabled').checked,
-                apiKeys: currentSettings.apiKeys || {}
+                maxKeywords: parseInt(document.getElementById('max-keywords').value, 10),
+                timezone: document.getElementById('setting-timezone').value.trim(),
+                dateFormat: document.getElementById('setting-date-format').value
             };
 
             google.script.run
                 .withSuccessHandler((result) => {
                     if (result.success) {
+                        currentSettings = result.settings;
                         showMessage(result.message, 'success');
-                        
-                        document.getElementById('track-domain').value = settings.defaultDomain;
-                        document.getElementById('track-location').value = settings.defaultLocation;
-                        document.getElementById('track-language').value = settings.defaultLanguage;
+                        document.getElementById('track-domain').value = result.settings.defaultDomain;
+                        loadSettings();
                     } else {
                         showMessage('Settings save failed: ' + result.error, 'error');
                     }
@@ -743,9 +1209,117 @@
                 .saveUserSettings(settings);
         }
 
+        function loadSerpApiSettings() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (!result || !result.success) return;
+                    applySerpState(result);
+                })
+                .withFailureHandler(onError)
+                .getSerpApiSettings();
+        }
+
+        function applySerpState(state) {
+            document.getElementById('serp-enabled').checked = !!state.enabled;
+            document.getElementById('serp-country').value = state.country || '';
+            document.getElementById('serp-language').value = state.language || '';
+            document.getElementById('serp-location').value = state.location || '';
+            document.getElementById('serp-key-state').textContent = state.hasKey
+                ? 'Key stored: ' + state.maskedKey + '. Leave the field blank to keep it. It is held in your own user properties, never in a sheet, and never shown in full.'
+                : 'No key stored. The key is kept in your own user properties, never in a sheet, and is never shown back in full.';
+
+            const button = document.getElementById('serp-check-btn');
+            const stateText = document.getElementById('serp-check-state');
+            const ready = !!state.enabled && !!state.hasKey;
+            button.disabled = !ready;
+            stateText.textContent = ready
+                ? 'On, using your own key against ' + state.endpoint + '. One search per click is billed to your SerpApi account.'
+                : 'Off. Add your own SerpApi key on the Settings tab to enable it.';
+        }
+
+        function saveSerpSettings() {
+            document.getElementById('serp-save-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('serp-save-btn').disabled = false;
+                    if (result.success) {
+                        document.getElementById('serp-api-key').value = '';
+                        applySerpState(result.settings);
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('serp-save-btn').disabled = false;
+                    onError(error);
+                })
+                .saveSerpApiSettings({
+                    enabled: document.getElementById('serp-enabled').checked,
+                    apiKey: document.getElementById('serp-api-key').value,
+                    country: document.getElementById('serp-country').value,
+                    language: document.getElementById('serp-language').value,
+                    location: document.getElementById('serp-location').value
+                });
+        }
+
+        function clearSerpKey() {
+            document.getElementById('serp-clear-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('serp-clear-btn').disabled = false;
+                    if (result.success) {
+                        document.getElementById('serp-api-key').value = '';
+                        applySerpState(result.settings);
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('serp-clear-btn').disabled = false;
+                    onError(error);
+                })
+                .saveSerpApiSettings({
+                    enabled: false,
+                    clearKey: true,
+                    country: document.getElementById('serp-country').value,
+                    language: document.getElementById('serp-language').value,
+                    location: document.getElementById('serp-location').value
+                });
+        }
+
+        function runSerpApiCheck() {
+            const chosen = selectedKeyword('history-keyword');
+            if (!chosen) {
+                showMessage('Choose a keyword first.', 'error');
+                return;
+            }
+
+            document.getElementById('serp-check-btn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    document.getElementById('serp-check-btn').disabled = false;
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        loadKeywordHistory();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler((error) => {
+                    document.getElementById('serp-check-btn').disabled = false;
+                    onError(error);
+                })
+                .checkPositionWithSerpApi({ keyword: chosen.keyword, domain: chosen.domain });
+        }
+
         function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${message}</div>`;
-            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
+            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
+            setTimeout(() => document.getElementById('status-message').innerHTML = '', 8000);
         }
 
         function onError(error) {
@@ -754,12 +1328,6 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             loadSettings();
-        });
-
-        document.getElementById('new-automation-keyword').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                addAutomationKeyword();
-            }
         });
     </script>
 </body>
