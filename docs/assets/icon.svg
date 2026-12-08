@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><linearGradient id="gKeywordFlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(283 68% 50%)"/><stop offset="1" stop-color="hsl(311 72% 38%)"/>
+  </linearGradient></defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#gKeywordFlow)"/>
+  <g transform="translate(28 28) scale(3)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></g>
+</svg>

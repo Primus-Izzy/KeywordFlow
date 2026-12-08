@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>KeywordFlow Help</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; color: #202124; margin: 0; padding: 0 18px 16px; }
+    h2 { font-size: 15px; font-weight: 500; margin: 16px 0 6px; color: #1a73e8; }
+    p, li { margin: 4px 0; }
+    ul, ol { padding-left: 20px; margin: 4px 0; }
+    .about { margin-top: 18px; padding-top: 10px; border-top: 1px solid #e8eaed; color: #5f6368; font-size: 12px; }
+    .actions { text-align: right; margin-top: 12px; }
+    button { background: #1a73e8; color: #fff; border: 0; border-radius: 4px; padding: 7px 16px; font-size: 13px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>What KeywordFlow is</h2>
+  <p>KeywordFlow is a keyword tracking worksheet, not a rank checker. It never invents rankings, search volume, difficulty or traffic. Every number is one you entered, the difference between two of your own entries, or a figure Google Search Console or your own SerpApi key reported (and those rows say where they came from).</p>
+
+  <h2>Getting started</h2>
+  <ol>
+    <li><b>Keywords tab</b>: click <b>Set Up Tracking Sheet</b>, enter your domain and your keywords (one per line) and click <b>Add Keywords to Sheet</b>. The sheet "KeywordFlow Tracking" gets one row per keyword with an empty Position for you to fill in.</li>
+    <li><b>History tab</b>: choose a keyword, enter the date, what you observed (ranking, not ranking or not checked) and the position, and click <b>Log This Check</b>. Each check is one new row in "KeywordFlow History"; nothing is overwritten.</li>
+    <li>Changes (up, down, unchanged, new, lost, back in results) come only from your own consecutive entries, with the number of places and the two dates.</li>
+  </ol>
+
+  <h2>Groups and rivals</h2>
+  <p>The <b>Groups</b> tab assigns an intent (informational, navigational, commercial, transactional) and a topic label that you choose, to the rows you selected or that match a filter, and counts how each group moved. The <b>Rivals</b> tab adds one column per competitor to the tracking sheet; you fill the positions in yourself and the comparison shows the gap. Removing a competitor deletes its column and asks first.</p>
+
+  <h2>Search Console (optional)</h2>
+  <p>The <b>Search Console</b> tab reads Google's own report on your site, with your Google sign-in and no key: clicks, impressions, click-through rate and average position for the keywords on your tracking sheet whose Domain belongs to the property you choose. Each click adds rows to "KeywordFlow Search Console". The average position is an average over the period (the 7, 28 or 90 days ending three days ago), not a one-off rank, and it is never written to your Position column or to your history. A keyword Search Console has no data for is recorded as "not found", not as zero. The same tab lists searches your site already appears for that you do not track yet (positions 4 to 20 by default).</p>
+
+  <h2>SerpApi (optional, paid)</h2>
+  <p>On the Settings tab you can paste your own SerpApi key. Each "Fetch Position" click is one search billed to your SerpApi account and the result is stored in the history with the source "api". The key is kept in your own user properties, never in a sheet.</p>
+
+  <h2>Reports and ideas</h2>
+  <ul>
+    <li><b>Reports</b> summarises the Position column: how many are in the top 3, on page 1, 2, 3 or deeper, your average, your best keywords and the ones between 4 and 20. Blank cells and cells that are not whole positions are counted separately and left out.</li>
+    <li><b>Ideas</b> expands a seed keyword with fixed patterns ("best X", "X guide", "X for beginners"). These are word combinations, not research: no search volume or competition figures come with them.</li>
+    <li><b>Write History Report Sheet</b> (menu or History tab) writes one row per keyword to "KeywordFlow History Report".</li>
+  </ul>
+
+  <h2>Dates</h2>
+  <p>New dates are stored as text so Google Sheets does not change them. The time zone defaults to the spreadsheet's and the date order (yyyy-MM-dd, dd/MM/yyyy or MM/dd/yyyy) is your choice in Settings.</p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><b>No Search Console properties are listed</b>: sign in to Sheets with the Google account that can open the site in Search Console, then refresh. You can also type a property such as sc-domain:example.com.</li>
+    <li><b>A keyword is "not found"</b>: Search Console only reports searches that showed your site and leaves out very rare ones. Check the spelling, choose a longer period or remove the country or device filter.</li>
+    <li><b>An old daily trigger sends error emails</b>: version 1.0.0 created a time-driven trigger that no longer has a function. Delete it in Extensions &gt; Apps Script &gt; Triggers.</li>
+  </ul>
+
+  <div class="about">KeywordFlow <?= version ?> · Author: Isreal Oyarinde · Open source (MIT) · github.com/Primus-Izzy/KeywordFlow</div>
+  <div class="actions"><button type="button" id="close-btn">Close</button></div>
+  <script>
+    document.getElementById('close-btn').addEventListener('click', function () {
+      google.script.host.close();
+    });
+  </script>
+</body>
+</html>

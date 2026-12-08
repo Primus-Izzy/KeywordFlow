@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeywordFlow: A keyword tracking worksheet with position history, groups and Search Console</title>
+<meta name="description" content="Track keywords in Sheets: log your own position checks with history and change indicators, group keywords, compare competitors, and optionally add your site&#39;s real Search Console data.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(283 65% 42%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">KeywordFlow</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/KeywordFlow">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>KeywordFlow</h1>
+    <p class="lead">A keyword tracking worksheet with position history, groups and Search Console</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/KeywordFlow">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="KeywordFlow sidebar in a spreadsheet"></div>
+</div>
+<section><p>KeywordFlow turns a Google Sheets spreadsheet into a keyword tracking worksheet. You keep the keyword list, you record the positions you observe (or paste them from the tool you already use), and KeywordFlow keeps the history, shows what moved up or down, groups your keywords by intent and topic, sits your competitors&#39; numbers beside your own, and summarises it all in a report.</p><p>KeywordFlow never invents rankings, search volume, difficulty or traffic. Every figure is something you typed, the difference between two of your own entries, or a figure that Google Search Console or your own SerpApi key reported, and those rows say where they came from. A blank stays blank; &quot;not ranking&quot; and &quot;not checked&quot; are recorded as themselves, never as 0 or 100.</p><p>The optional Console tab connects to your own Google Search Console with your Google sign-in. For the keywords on your tracking sheet it reads Google&#39;s clicks, impressions, click-through rate and average position for the last 7, 28 or 90 days, compares them with the period before, and lists searches your site already appears for that you do not track yet. These figures go to their own sheet and are never mixed into your own position history. Nothing is requested from Google until you use that tab.</p><p>Everything is stored in ordinary sheets, so you can sort, filter and chart your data. KeywordFlow only accesses the spreadsheet you use it in; it calls Google&#39;s Search Console API when you ask, and a third-party service (SerpApi) only if you paste your own paid key.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">Tracking sheet with keyword, domain, position, intent, topic and competitor columns; setup only ever adds columns</div><div class="card">Append-only position history with up, down, unchanged, new, lost and back-in-results indicators from your own entries</div><div class="card">History report sheet with one row per keyword</div><div class="card">Group keywords by intent and topic you choose, with movement counts per group</div><div class="card">Competitor columns you fill in, with the gap to your own position; deleting a column asks first</div><div class="card">SEO report: top 3, page 1, pages 2-3, deeper positions, average and opportunities, with what was left out</div><div class="card">Keyword ideas from fixed word patterns (no invented volume)</div><div class="card">Optional Search Console check: clicks, impressions, CTR and average position of your tracked keywords, in their own sheet</div><div class="card">Searches your site already appears for that you do not track yet</div><div class="card">Optional SerpApi position check with your own key (off by default, billed by SerpApi to you)</div><div class="card">Time zone and date order of your choice; no third-party fonts or icons</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Choose Extensions &gt; KeywordFlow &gt; Open Dashboard, click Set Up Tracking Sheet on the Keywords tab, then enter your domain and keywords and click Add Keywords to Sheet.</li><li>On the History tab choose a keyword and log the position you observed, with the date; the card list shows the change from your previous entry.</li><li>On the Groups tab assign an intent and a topic to the rows you selected or that match a filter; on the Rivals tab add competitor columns and fill them in.</li><li>Open Reports (or SEO Report in the menu) for a summary of the positions you recorded.</li><li>Optional: on the Console tab choose your Search Console property and click Check My Tracked Keywords, or find keyword ideas from searches your site already appears for.</li><li>Optional: in Settings choose your time zone and date order, or paste your own SerpApi key.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>KeywordFlow is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/KeywordFlow#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why KeywordFlow needs it</th></tr></thead><tbody>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Reads and writes the KeywordFlow Tracking, History, History Report and Search Console sheets in the spreadsheet where the add-on is used. No other files are accessed.</td></tr>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the KeywordFlow menu, sidebar and help dialog inside Google Sheets.</td></tr>
+<tr><td>Connect to an external service<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>external_request</code></td><td>Calls the Google Search Console API (searchconsole.googleapis.com) when you use the Console tab and, only if you enable it with your own key, SerpApi (serpapi.com). No request is made otherwise.</td></tr>
+<tr><td>View Search Console data for your verified sites<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>webmasters.<wbr>readonly</code></td><td>Lists your Google Search Console properties and reads their search performance (clicks, impressions, CTR and average position) for the keywords you track, when you use the Console tab. Read-only: nothing in Search Console is changed.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/KeywordFlow/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+KeywordFlow is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/KeywordFlow/issues">Support</a>
+</div></footer>
+</body>
+</html>

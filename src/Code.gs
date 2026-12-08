@@ -35,43 +35,44 @@ function onOpen(e) {
     .addSeparator()
     .addItem('📝 Set Up Keyword Sheet', 'setupKeywordSheetFromMenu')
     .addItem('🕘 Write History Report Sheet', 'buildHistoryReportSheetFromMenu')
-    .addItem('📈 SEO Report', 'showSidebar')
+    .addItem('🔎 Search Console Check', 'showSearchConsoleSidebar')
+    .addItem('📈 SEO Report', 'showReportSidebar')
     .addSeparator()
-    .addItem('⚙️ Settings', 'showSidebar')
+    .addItem('⚙️ Settings', 'showSettingsSidebar')
     .addItem('❓ Help', 'showHelp')
     .addToUi();
 }
 
-function showSidebar() {
-  const html = HtmlService.createHtmlOutputFromFile('Sidebar')
-    .setTitle('KeywordFlow Dashboard')
-    .setWidth(380);
-  SpreadsheetApp.getUi().showSidebar(html);
+/**
+ * Opens the sidebar, on the Keywords tab or on the tab named by `tab`. Menu handlers cannot take
+ * arguments, so each tab has its own menu function below.
+ */
+function showSidebar(tab) {
+  const template = HtmlService.createTemplateFromFile('Sidebar');
+  template.initialTab = KF_TABS.indexOf(tab) === -1 ? 'list' : tab;
+  SpreadsheetApp.getUi().showSidebar(template.evaluate().setTitle('KeywordFlow Dashboard'));
+}
+
+function showReportSidebar() {
+  showSidebar('reports');
+}
+
+function showSettingsSidebar() {
+  showSidebar('settings');
+}
+
+function showSearchConsoleSidebar() {
+  showSidebar('console');
 }
 
 function showHelp() {
-  const ui = SpreadsheetApp.getUi();
-  ui.alert(
-    'KeywordFlow Help',
-    'KeywordFlow is a keyword tracking worksheet, not a rank checker.\n\n' +
-    'It does NOT invent rankings, search volume, difficulty or traffic — no\n' +
-    'free Google ranking API is available to Apps Script, and scraping Google\n' +
-    'results is against their Terms of Service.\n\n' +
-    'What it does do:\n' +
-    '• Set Up Keyword Sheet — creates the tracking sheet with headers\n' +
-    '• Keyword List — adds your keywords to that sheet (Position left blank)\n' +
-    '• History — logs the checks you record, one row per check, never\n' +
-    '  overwritten, and shows up/down/unchanged from your own entries\n' +
-    '• Groups — counts and movement per intent and per topic you assigned\n' +
-    '• Competitors — one column per competitor that you fill in yourself\n' +
-    '• SEO Report — summarises the positions YOU recorded\n' +
-    '• Keyword Ideas — expands seed keywords using common naming patterns\n\n' +
-    'Optionally you can paste your own paid SerpApi key in Settings; checks\n' +
-    'made with it are billed to your SerpApi account and are tagged "api" in\n' +
-    'the history sheet.',
-    ui.ButtonSet.OK
-  );
+  const template = HtmlService.createTemplateFromFile('Help');
+  template.version = KF_VERSION;
+  SpreadsheetApp.getUi().showModalDialog(template.evaluate().setWidth(480).setHeight(600), 'KeywordFlow Help');
 }
+
+const KF_VERSION = '1.1.0';
+const KF_TABS = ['list', 'ideas', 'history', 'groups', 'rivals', 'reports', 'console', 'settings'];
 
 const KF_SHEET_NAME = 'KeywordFlow Tracking';
 const KF_HISTORY_SHEET_NAME = 'KeywordFlow History';
@@ -96,6 +97,9 @@ const KF_STATUSES = [KF_STATUS_RANKING, KF_STATUS_NOT_RANKING, KF_STATUS_NOT_CHE
 
 const KF_SERP_ENDPOINT = 'https://serpapi.com/search.json';
 
+// Longest keyword, domain, topic, competitor name or note KeywordFlow writes.
+const KF_MAX_TEXT = 200;
+
 /* ------------------------------------------------------------------ *
  * Small shared helpers
  * ------------------------------------------------------------------ */
@@ -115,6 +119,47 @@ function getUiSafe_() {
 
 function kfTrim_(value) {
   return value === null || value === undefined ? '' : String(value).trim();
+}
+
+/**
+ * Text typed by the user is written as text. Sheets turns a string such as "=1+1", "+5", "2026-05-05",
+ * "007" or "TRUE" into a formula, a number, a date or a boolean when it is written with setValues; a
+ * leading apostrophe stores the literal text instead (the apostrophe is not part of the value).
+ */
+function kfText_(value) {
+  if (typeof value !== 'string' || value === '') return value;
+  const special = /^\s*[=+\-@']/.test(value) ||
+    /^[\d\s.,$€£%()+-]+$/.test(value) ||
+    /^\d{1,4}[\/.\-]\d{1,2}([\/.\-]\d{1,4})?$/.test(value) ||
+    /^(true|false)$/i.test(value);
+  return special ? "'" + value : value;
+}
+
+/**
+ * A history date cell as yyyy-MM-dd. Cells written by KeywordFlow are text, but Sheets turns a typed
+ * or pasted date into a real date: that is read in the spreadsheet's time zone, where Sheets read it.
+ */
+function kfIsoFromCell_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    return isNaN(value.getTime()) ? '' : Utilities.formatDate(value, userTimeZone_(), 'yyyy-MM-dd');
+  }
+  return kfTrim_(value);
+}
+
+/** The message of an error without the "Error:" prefix of String(error). */
+function kfMessage_(error) {
+  return String(error && error.message ? error.message : error).replace(/^(Exception|Error):\s*/, '');
+}
+
+/** Runs fn while holding the document lock, so two people cannot interleave writes. */
+function kfWithLock_(fn) {
+  const lock = LockService.getDocumentLock();
+  if (!lock.tryLock(15000)) throw new Error('KeywordFlow is busy with another change in this spreadsheet. Try again in a few seconds.');
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Builds the "keyword|domain" identity used to join sheets together. */
@@ -258,16 +303,27 @@ function saveUserSettings(settings) {
   try {
     const current = getUserSettings();
     const clean = {
-      defaultDomain: kfTrim_(settings && settings.defaultDomain),
+      defaultDomain: kfTrim_(settings && settings.defaultDomain).replace(/^https?:\/\//i, '').replace(/\/.*$/, ''),
       maxKeywords: settings && settings.maxKeywords ? parseInt(settings.maxKeywords, 10) : 100,
       timezone: kfTrim_(settings && settings.timezone) || current.scriptTimezone,
       dateFormat: kfTrim_(settings && settings.dateFormat)
     };
     if (isNaN(clean.maxKeywords) || clean.maxKeywords < 1) clean.maxKeywords = 100;
+    if (clean.maxKeywords > 500) {
+      return { success: false, error: 'The limit for one add can be at most 500 keywords.' };
+    }
     if (KF_DATE_FORMATS.indexOf(clean.dateFormat) === -1) clean.dateFormat = KF_DATE_FORMATS[0];
 
     // An IANA zone name ("Europe/Lisbon", "Asia/Kolkata"), or UTC/GMT.
-    if (!/^(UTC|GMT|[A-Za-z]+\/[A-Za-z0-9_+\-]+(\/[A-Za-z0-9_+\-]+)?)$/.test(clean.timezone)) {
+    let zoneKnown = /^(UTC|GMT|[A-Za-z]+\/[A-Za-z0-9_+\-]+(\/[A-Za-z0-9_+\-]+)?)$/.test(clean.timezone);
+    if (zoneKnown) {
+      try {
+        Utilities.formatDate(new Date(), clean.timezone, 'yyyy');
+      } catch (zoneError) {
+        zoneKnown = false;
+      }
+    }
+    if (!zoneKnown) {
       return {
         success: false,
         error: 'Timezone must be an IANA zone name such as Europe/Lisbon, Asia/Kolkata or America/Sao_Paulo, or UTC.'
@@ -278,7 +334,7 @@ function saveUserSettings(settings) {
     return { success: true, message: 'Settings saved successfully', settings: getUserSettings() };
   } catch (error) {
     console.error('Error saving settings:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -372,7 +428,7 @@ function setupKeywordSheet() {
     };
   } catch (error) {
     console.error('Error setting up keyword sheet:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -427,8 +483,19 @@ function kfReadTracking_() {
  */
 function addKeywords(config) {
   try {
+    return kfWithLock_(function () {
+      return addKeywordsLocked_(config);
+    });
+  } catch (error) {
+    console.error('Error adding keywords:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+function addKeywordsLocked_(config) {
+  try {
     const domain = kfTrim_(config && config.domain);
-    const rawKeywords = (config && config.keywords) || [];
+    const rawKeywords = Array.isArray(config && config.keywords) ? config.keywords : [];
 
     const keywords = [];
     for (let i = 0; i < rawKeywords.length; i++) {
@@ -438,6 +505,20 @@ function addKeywords(config) {
 
     if (keywords.length === 0) {
       return { success: false, error: 'No keywords provided.' };
+    }
+    if (domain.length > KF_MAX_TEXT) {
+      return { success: false, error: 'The domain is too long (at most ' + KF_MAX_TEXT + ' characters).' };
+    }
+    const tooLong = keywords.filter(function (keyword) { return keyword.length > KF_MAX_TEXT; });
+    if (tooLong.length > 0) {
+      return { success: false, error: 'A keyword can have at most ' + KF_MAX_TEXT + ' characters ("' + tooLong[0].substring(0, 40) + '..." is longer). Nothing was added.' };
+    }
+    const limit = getUserSettings().maxKeywords;
+    if (keywords.length > limit) {
+      return {
+        success: false,
+        error: 'That is ' + keywords.length + ' keywords; the limit for one add is ' + limit + '. Raise it in Settings or add fewer. Nothing was added.'
+      };
     }
 
     const sheet = getOrCreateKeywordSheet_();
@@ -474,8 +555,8 @@ function addKeywords(config) {
 
       const row = [];
       for (let c = 0; c < width; c++) row.push('');
-      row[keywordCol] = keywords[i];
-      if (domainCol !== undefined) row[domainCol] = domain;
+      row[keywordCol] = kfText_(keywords[i]);
+      if (domainCol !== undefined) row[domainCol] = kfText_(domain);
       rows.push(row);
     }
 
@@ -496,7 +577,7 @@ function addKeywords(config) {
 
   } catch (error) {
     console.error('Error adding keywords:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -534,7 +615,7 @@ function listTrackedKeywords() {
     return { success: true, keywords: keywords, count: keywords.length };
   } catch (error) {
     console.error('Error listing tracked keywords:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -596,7 +677,7 @@ function kfHistoryIndex_() {
     const keyword = kfTrim_(row[keywordCol]);
     if (!keyword) continue;
 
-    const iso = kfTrim_(row[isoCol]);
+    const iso = kfIsoFromCell_(row[isoCol]);
     if (!kfIsIsoDate_(iso)) {
       index.skipped++;
       continue;
@@ -765,15 +846,22 @@ function logPositionCheck(config) {
       return { success: false, error: 'The check date must be a yyyy-MM-dd date. Nothing was recorded.' };
     }
 
-    const written = kfAppendHistoryRows_([{
-      iso: iso,
-      keyword: keyword,
-      domain: domain,
-      status: status,
-      position: position,
-      source: 'manual',
-      notes: kfTrim_(config && config.notes)
-    }], settings);
+    const notes = kfTrim_(config && config.notes);
+    if (notes.length > 500 || keyword.length > KF_MAX_TEXT || domain.length > KF_MAX_TEXT) {
+      return { success: false, error: 'The keyword, domain or notes are too long. Nothing was recorded.' };
+    }
+
+    const written = kfWithLock_(function () {
+      return kfAppendHistoryRows_([{
+        iso: iso,
+        keyword: keyword,
+        domain: domain,
+        status: status,
+        position: position,
+        source: 'manual',
+        notes: notes
+      }], settings);
+    });
 
     return {
       success: true,
@@ -787,7 +875,7 @@ function logPositionCheck(config) {
 
   } catch (error) {
     console.error('Error logging position check:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -802,14 +890,16 @@ function kfAppendHistoryRows_(records, settings) {
   const rows = records.map(function (record) {
     const row = [];
     for (let c = 0; c < width; c++) row.push('');
-    row[info.index['date (iso)']] = record.iso;
-    if (info.index['date'] !== undefined) row[info.index['date']] = kfDisplayFromIso_(record.iso, settings.dateFormat);
-    if (info.index['keyword'] !== undefined) row[info.index['keyword']] = record.keyword;
-    if (info.index['domain'] !== undefined) row[info.index['domain']] = record.domain;
+    // Dates, keywords and notes are written as text: Sheets would otherwise turn the ISO date and
+    // the display date into real dates (which the history reader then could not tell apart).
+    row[info.index['date (iso)']] = "'" + record.iso;
+    if (info.index['date'] !== undefined) row[info.index['date']] = "'" + kfDisplayFromIso_(record.iso, settings.dateFormat);
+    if (info.index['keyword'] !== undefined) row[info.index['keyword']] = kfText_(record.keyword);
+    if (info.index['domain'] !== undefined) row[info.index['domain']] = kfText_(record.domain);
     if (info.index['status'] !== undefined) row[info.index['status']] = record.status;
     if (info.index['position'] !== undefined) row[info.index['position']] = record.position;
     if (info.index['source'] !== undefined) row[info.index['source']] = record.source;
-    if (info.index['notes'] !== undefined) row[info.index['notes']] = record.notes;
+    if (info.index['notes'] !== undefined) row[info.index['notes']] = kfText_(record.notes);
     return row;
   });
 
@@ -875,7 +965,7 @@ function getKeywordHistory(config) {
 
   } catch (error) {
     console.error('Error reading keyword history:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -886,6 +976,15 @@ function getKeywordHistory(config) {
  * between two of them. Written in a single batched setValues.
  */
 function buildHistoryReportSheet() {
+  try {
+    return kfWithLock_(buildHistoryReportSheetLocked_);
+  } catch (error) {
+    console.error('Error building history report sheet:', error);
+    return { success: false, error: kfMessage_(error) };
+  }
+}
+
+function buildHistoryReportSheetLocked_() {
   try {
     const index = kfHistoryIndex_();
     const keys = Object.keys(index.byKey);
@@ -899,26 +998,28 @@ function buildHistoryReportSheet() {
       };
     }
 
+    keys.sort(function (a, b) {
+      const left = index.byKey[a];
+      const right = index.byKey[b];
+      if (left.keyword === right.keyword) return String(left.domain).localeCompare(String(right.domain));
+      return String(left.keyword).localeCompare(String(right.keyword));
+    });
+
     const rows = keys.map(function (key) {
       const series = index.byKey[key];
       const change = series.latest.change;
       return [
-        series.keyword,
-        series.domain,
+        kfText_(series.keyword),
+        kfText_(series.domain),
         series.count,
-        series.first.date,
+        "'" + series.first.date,
         series.first.position === null ? series.first.status : series.first.position,
-        series.latest.date,
+        "'" + series.latest.date,
         series.latest.position === null ? series.latest.status : series.latest.position,
         kfChangeLabel_(change),
         change && change.delta !== null ? change.delta : '',
         change && change.fromDate ? change.fromDate + ' → ' + change.toDate : ''
       ];
-    });
-
-    rows.sort(function (a, b) {
-      if (a[0] === b[0]) return String(a[1]).localeCompare(String(b[1]));
-      return String(a[0]).localeCompare(String(b[0]));
     });
 
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -948,7 +1049,7 @@ function buildHistoryReportSheet() {
 
   } catch (error) {
     console.error('Error building history report sheet:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -972,6 +1073,17 @@ function buildHistoryReportSheetFromMenu() {
  * from the four standard intents — nothing is guessed from the keyword text.
  */
 function assignIntentAndTopic(config) {
+  try {
+    return kfWithLock_(function () {
+      return assignIntentAndTopicLocked_(config);
+    });
+  } catch (error) {
+    console.error('Error assigning intent/topic:', error);
+    return { success: false, error: kfMessage_(error) };
+  }
+}
+
+function assignIntentAndTopicLocked_(config) {
   try {
     const data = kfReadTracking_();
     if (!data.ok) return { success: false, error: data.error };
@@ -1003,6 +1115,7 @@ function assignIntentAndTopic(config) {
     if (topicMode === 'set') {
       topicValue = kfTrim_(config && config.topic);
       if (!topicValue) return { success: false, error: 'Enter the topic label to apply.' };
+      if (topicValue.length > KF_MAX_TEXT) return { success: false, error: 'The topic label can have at most ' + KF_MAX_TEXT + ' characters.' };
     } else if (topicMode !== 'clear' && topicMode !== 'keep') {
       return { success: false, error: 'Unrecognised topic action.' };
     }
@@ -1012,7 +1125,6 @@ function assignIntentAndTopic(config) {
     const scope = kfTrim_(config && config.scope) || 'filter';
     const keywordCol = data.index['keyword'];
     const domainCol = data.index['domain'];
-    const rowCount = data.lastRow - 1;
 
     const targets = {};
     let scopeLabel = '';
@@ -1046,37 +1158,37 @@ function assignIntentAndTopic(config) {
         : 'every keyword row';
     }
 
-    const intents = [];
-    const topics = [];
-    let matched = 0;
-
+    // Only the matching rows are written, in one call per run of neighbouring rows, so formulas and
+    // values in the other rows of the Intent and Topic columns are never touched.
+    const targetRows = [];
     for (let i = 1; i < data.values.length; i++) {
-      const sheetRow = i + 1;
-      const currentIntent = data.values[i][intentCol];
-      const currentTopic = data.values[i][topicCol];
-      const keyword = kfTrim_(data.values[i][keywordCol]);
-      const isTarget = !!targets[sheetRow] && !!keyword;
-      if (isTarget) matched++;
-
-      if (isTarget && intentMode === 'set') intents.push([intentValue]);
-      else if (isTarget && intentMode === 'clear') intents.push(['']);
-      else intents.push([currentIntent]);
-
-      if (isTarget && topicMode === 'set') topics.push([topicValue]);
-      else if (isTarget && topicMode === 'clear') topics.push(['']);
-      else topics.push([currentTopic]);
+      if (targets[i + 1] && kfTrim_(data.values[i][keywordCol])) targetRows.push(i + 1);
     }
+    const matched = targetRows.length;
 
     if (matched === 0) {
       return { success: false, error: 'No keyword rows matched, so nothing was changed.' };
     }
 
-    if (intentMode !== 'keep') {
-      data.sheet.getRange(2, intentCol + 1, rowCount, 1).setValues(intents);
-    }
-    if (topicMode !== 'keep') {
-      data.sheet.getRange(2, topicCol + 1, rowCount, 1).setValues(topics);
-    }
+    const runs = [];
+    targetRows.forEach(function (row) {
+      const last = runs[runs.length - 1];
+      if (last && last.end === row - 1) last.end = row;
+      else runs.push({ start: row, end: row });
+    });
+    runs.forEach(function (run) {
+      const height = run.end - run.start + 1;
+      if (intentMode !== 'keep') {
+        const intents = [];
+        for (let r = 0; r < height; r++) intents.push([intentMode === 'set' ? intentValue : '']);
+        data.sheet.getRange(run.start, intentCol + 1, height, 1).setValues(intents);
+      }
+      if (topicMode !== 'keep') {
+        const topics = [];
+        for (let r = 0; r < height; r++) topics.push([topicMode === 'set' ? kfText_(topicValue) : '']);
+        data.sheet.getRange(run.start, topicCol + 1, height, 1).setValues(topics);
+      }
+    });
 
     const parts = [];
     if (intentMode === 'set') parts.push('intent "' + intentValue + '"');
@@ -1093,7 +1205,7 @@ function assignIntentAndTopic(config) {
 
   } catch (error) {
     console.error('Error assigning intent/topic:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1214,7 +1326,7 @@ function getKeywordGroups() {
 
   } catch (error) {
     console.error('Error grouping keywords:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1273,11 +1385,22 @@ function getCompetitors() {
     };
   } catch (error) {
     console.error('Error reading competitors:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
 function addCompetitor(config) {
+  try {
+    return kfWithLock_(function () {
+      return addCompetitorLocked_(config);
+    });
+  } catch (error) {
+    console.error('Error in addCompetitor:', error);
+    return { success: false, error: kfMessage_(error) };
+  }
+}
+
+function addCompetitorLocked_(config) {
   try {
     const name = kfTrim_(config && config.name);
     if (!name) return { success: false, error: 'Enter the competitor name.' };
@@ -1306,11 +1429,22 @@ function addCompetitor(config) {
     };
   } catch (error) {
     console.error('Error adding competitor:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
 function renameCompetitor(config) {
+  try {
+    return kfWithLock_(function () {
+      return renameCompetitorLocked_(config);
+    });
+  } catch (error) {
+    console.error('Error in renameCompetitor:', error);
+    return { success: false, error: kfMessage_(error) };
+  }
+}
+
+function renameCompetitorLocked_(config) {
   try {
     const oldName = kfTrim_(config && config.oldName);
     const newName = kfTrim_(config && config.newName);
@@ -1349,7 +1483,7 @@ function renameCompetitor(config) {
     };
   } catch (error) {
     console.error('Error renaming competitor:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1391,6 +1525,17 @@ function confirmDestructiveColumnRemoval_(competitorName, columnLabel, populated
 }
 
 function removeCompetitor(config) {
+  try {
+    return kfWithLock_(function () {
+      return removeCompetitorLocked_(config);
+    });
+  } catch (error) {
+    console.error('Error in removeCompetitor:', error);
+    return { success: false, error: kfMessage_(error) };
+  }
+}
+
+function removeCompetitorLocked_(config) {
   try {
     const name = kfTrim_(config && config.name);
     if (!name) return { success: false, error: 'Choose the competitor to remove.' };
@@ -1443,7 +1588,7 @@ function removeCompetitor(config) {
     };
   } catch (error) {
     console.error('Error removing competitor:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1523,7 +1668,7 @@ function getCompetitorComparison(config) {
 
   } catch (error) {
     console.error('Error comparing competitors:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1581,7 +1726,7 @@ function getSerpApiSettings() {
     };
   } catch (error) {
     console.error('Error reading SerpApi settings:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1623,7 +1768,7 @@ function saveSerpApiSettings(config) {
     };
   } catch (error) {
     console.error('Error saving SerpApi settings:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1743,18 +1888,20 @@ function checkPositionWithSerpApi(config) {
 
     const settings = getUserSettings();
     const iso = kfToday_(settings);
-    kfAppendHistoryRows_([{
-      iso: iso,
-      keyword: keyword,
-      domain: domain,
-      status: KF_STATUS_RANKING,
-      position: position,
-      source: 'api',
-      notes: 'SerpApi google' +
-        (serp.country ? ' gl=' + serp.country : '') +
-        (serp.language ? ' hl=' + serp.language : '') +
-        (serp.location ? ' location=' + serp.location : '')
-    }], settings);
+    kfWithLock_(function () {
+      return kfAppendHistoryRows_([{
+        iso: iso,
+        keyword: keyword,
+        domain: domain,
+        status: KF_STATUS_RANKING,
+        position: position,
+        source: 'api',
+        notes: 'SerpApi google' +
+          (serp.country ? ' gl=' + serp.country : '') +
+          (serp.language ? ' hl=' + serp.language : '') +
+          (serp.location ? ' location=' + serp.location : '')
+      }], settings);
+    });
 
     return {
       success: true,
@@ -1780,30 +1927,25 @@ function checkPositionWithSerpApi(config) {
  * ------------------------------------------------------------------ */
 
 /**
- * Summarises the positions recorded in the tracking sheet. Every number in the
- * report is derived from data the user entered — nothing is fetched or invented.
+ * Summarises the positions recorded in the tracking sheet. Every number in the report is derived
+ * from data the user entered: nothing is fetched or invented. A position is a whole number from 1
+ * to 100; a blank cell is "not recorded", and anything else in the Position column is counted as
+ * "unreadable" and left out, never rounded or guessed.
  */
 function generateSEOReport() {
   try {
-    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = spreadsheet.getSheetByName(KF_SHEET_NAME);
+    const data = kfReadTracking_();
+    if (!data.ok) return { success: false, error: data.error };
 
-    if (!sheet) {
-      return { success: false, error: `No "${KF_SHEET_NAME}" sheet found. Use "Set Up Keyword Sheet" first.` };
-    }
-
-    const values = sheet.getDataRange().getValues();
-
-    if (values.length <= 1) {
+    if (data.lastRow <= 1) {
       return { success: false, error: 'No keyword rows found in the tracking sheet.' };
     }
 
-    const headers = values[0].map(h => String(h).toLowerCase());
-    const keywordIndex = headers.findIndex(h => h.indexOf('keyword') !== -1);
-    const positionIndex = headers.findIndex(h => h.indexOf('position') !== -1);
-    const domainIndex = headers.findIndex(h => h.indexOf('domain') !== -1);
+    const keywordIndex = data.index['keyword'];
+    const positionIndex = data.index['position'];
+    const domainIndex = data.index['domain'];
 
-    if (keywordIndex === -1 || positionIndex === -1) {
+    if (positionIndex === undefined) {
       return { success: false, error: 'Required columns (Keyword, Position) not found in the sheet.' };
     }
 
@@ -1815,7 +1957,9 @@ function generateSEOReport() {
       page1Rankings: 0,
       page2Rankings: 0,
       page3Rankings: 0,
+      deeperRankings: 0,
       notRanking: 0,
+      unreadablePositions: 0,
       averagePosition: 0,
       topKeywords: [],
       improvementOpportunities: [],
@@ -1824,47 +1968,50 @@ function generateSEOReport() {
 
     let totalPositions = 0;
 
-    for (let i = 1; i < values.length; i++) {
-      const row = values[i];
-      const keyword = row[keywordIndex];
+    for (let i = 1; i < data.values.length; i++) {
+      const row = data.values[i];
+      const keyword = kfTrim_(row[keywordIndex]);
       const rawPosition = row[positionIndex];
-      const domain = domainIndex >= 0 ? row[domainIndex] : '';
+      const domain = domainIndex === undefined ? '' : kfTrim_(row[domainIndex]);
 
       if (!keyword) continue;
       report.totalKeywords++;
 
-      const positionText = String(rawPosition).trim();
-      if (positionText === '') {
+      if (kfTrim_(rawPosition) === '') {
         report.blankPositions++;
         continue;
       }
 
-      const numPosition = typeof rawPosition === 'number' ? rawPosition : parseInt(positionText, 10);
-
-      if (isNaN(numPosition) || numPosition <= 0 || numPosition > 100) {
+      const position = kfParsePosition_(rawPosition);
+      if (position === null) {
+        report.unreadablePositions++;
+        continue;
+      }
+      if (position > 100) {
         report.notRanking++;
         continue;
       }
 
       report.recordedPositions++;
-      totalPositions += numPosition;
+      totalPositions += position;
 
-      if (numPosition <= 3) report.topRankings++;
-      else if (numPosition <= 10) report.page1Rankings++;
-      else if (numPosition <= 20) report.page2Rankings++;
-      else if (numPosition <= 30) report.page3Rankings++;
+      if (position <= 3) report.topRankings++;
+      else if (position <= 10) report.page1Rankings++;
+      else if (position <= 20) report.page2Rankings++;
+      else if (position <= 30) report.page3Rankings++;
+      else report.deeperRankings++;
 
-      if (numPosition <= 10) {
-        report.topKeywords.push({ keyword: keyword, position: numPosition, domain: domain });
+      if (position <= 10) {
+        report.topKeywords.push({ keyword: keyword, position: position, domain: domain });
       }
 
-      if (numPosition >= 4 && numPosition <= 20) {
-        report.improvementOpportunities.push({ keyword: keyword, position: numPosition, domain: domain });
+      if (position >= 4 && position <= 20) {
+        report.improvementOpportunities.push({ keyword: keyword, position: position, domain: domain });
       }
     }
 
     report.averagePosition = report.recordedPositions > 0
-      ? Math.round(totalPositions / report.recordedPositions)
+      ? Math.round(totalPositions / report.recordedPositions * 10) / 10
       : 0;
     report.topKeywords = report.topKeywords.sort((a, b) => a.position - b.position).slice(0, 10);
     report.improvementOpportunities = report.improvementOpportunities.sort((a, b) => a.position - b.position).slice(0, 15);
@@ -1873,7 +2020,7 @@ function generateSEOReport() {
 
   } catch (error) {
     console.error('Error generating SEO report:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 
@@ -1884,10 +2031,18 @@ function generateSEOReport() {
  */
 function generateKeywordIdeas(config) {
   try {
-    const seedKeywords = (config && config.seedKeywords) || [];
+    const seedKeywords = (Array.isArray(config && config.seedKeywords) ? config.seedKeywords : [])
+      .map(function (seed) { return kfTrim_(seed); })
+      .filter(function (seed) { return seed !== ''; });
 
     if (seedKeywords.length === 0) {
       return { success: false, error: 'Seed keywords are required.' };
+    }
+    if (seedKeywords.length > 20) {
+      return { success: false, error: 'Use at most 20 seed keywords at a time.' };
+    }
+    if (seedKeywords.some(function (seed) { return seed.length > KF_MAX_TEXT; })) {
+      return { success: false, error: 'A seed keyword can have at most ' + KF_MAX_TEXT + ' characters.' };
     }
 
     const ideas = {
@@ -1917,7 +2072,7 @@ function generateKeywordIdeas(config) {
 
   } catch (error) {
     console.error('Error generating keyword ideas:', error);
-    return { success: false, error: error.toString() };
+    return { success: false, error: kfMessage_(error) };
   }
 }
 

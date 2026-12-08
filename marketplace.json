@@ -1,0 +1,128 @@
+{
+  "name": "KeywordFlow",
+  "tagline": "A keyword tracking worksheet with position history, groups and Search Console",
+  "shortDescription": "Track keywords in Sheets: log your own position checks with history and change indicators, group keywords, compare competitors, and optionally add your site's real Search Console data.",
+  "description": "KeywordFlow turns a Google Sheets spreadsheet into a keyword tracking worksheet. You keep the keyword list, you record the positions you observe (or paste them from the tool you already use), and KeywordFlow keeps the history, shows what moved up or down, groups your keywords by intent and topic, sits your competitors' numbers beside your own, and summarises it all in a report.\n\nKeywordFlow never invents rankings, search volume, difficulty or traffic. Every figure is something you typed, the difference between two of your own entries, or a figure that Google Search Console or your own SerpApi key reported, and those rows say where they came from. A blank stays blank; \"not ranking\" and \"not checked\" are recorded as themselves, never as 0 or 100.\n\nThe optional Console tab connects to your own Google Search Console with your Google sign-in. For the keywords on your tracking sheet it reads Google's clicks, impressions, click-through rate and average position for the last 7, 28 or 90 days, compares them with the period before, and lists searches your site already appears for that you do not track yet. These figures go to their own sheet and are never mixed into your own position history. Nothing is requested from Google until you use that tab.\n\nEverything is stored in ordinary sheets, so you can sort, filter and chart your data. KeywordFlow only accesses the spreadsheet you use it in; it calls Google's Search Console API when you ask, and a third-party service (SerpApi) only if you paste your own paid key.",
+  "category": "Marketing & analytics",
+  "features": [
+    "Tracking sheet with keyword, domain, position, intent, topic and competitor columns; setup only ever adds columns",
+    "Append-only position history with up, down, unchanged, new, lost and back-in-results indicators from your own entries",
+    "History report sheet with one row per keyword",
+    "Group keywords by intent and topic you choose, with movement counts per group",
+    "Competitor columns you fill in, with the gap to your own position; deleting a column asks first",
+    "SEO report: top 3, page 1, pages 2-3, deeper positions, average and opportunities, with what was left out",
+    "Keyword ideas from fixed word patterns (no invented volume)",
+    "Optional Search Console check: clicks, impressions, CTR and average position of your tracked keywords, in their own sheet",
+    "Searches your site already appears for that you do not track yet",
+    "Optional SerpApi position check with your own key (off by default, billed by SerpApi to you)",
+    "Time zone and date order of your choice; no third-party fonts or icons"
+  ],
+  "howToUse": [
+    "Choose Extensions > KeywordFlow > Open Dashboard, click Set Up Tracking Sheet on the Keywords tab, then enter your domain and keywords and click Add Keywords to Sheet.",
+    "On the History tab choose a keyword and log the position you observed, with the date; the card list shows the change from your previous entry.",
+    "On the Groups tab assign an intent and a topic to the rows you selected or that match a filter; on the Rivals tab add competitor columns and fill them in.",
+    "Open Reports (or SEO Report in the menu) for a summary of the positions you recorded.",
+    "Optional: on the Console tab choose your Search Console property and click Check My Tracked Keywords, or find keyword ideas from searches your site already appears for.",
+    "Optional: in Settings choose your time zone and date order, or paste your own SerpApi key."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and writes the KeywordFlow Tracking, History, History Report and Search Console sheets in the spreadsheet where the add-on is used. No other files are accessed."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the KeywordFlow menu, sidebar and help dialog inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.external_request",
+      "why": "Calls the Google Search Console API (searchconsole.googleapis.com) when you use the Console tab and, only if you enable it with your own key, SerpApi (serpapi.com). No request is made otherwise."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/webmasters.readonly",
+      "why": "Lists your Google Search Console properties and reads their search performance (clicks, impressions, CTR and average position) for the keywords you track, when you use the Console tab. Read-only: nothing in Search Console is changed."
+    }
+  ],
+  "dataUse": [
+    "KeywordFlow reads and writes only the spreadsheet in which it is used: your keywords, position history, groups, competitor columns and Search Console results are stored in its sheets.",
+    "Settings and competitor names are stored in the spreadsheet's document properties; an optional SerpApi key is stored in your own user properties and is never written to a sheet or shown back in full.",
+    "When you use the Console tab, KeywordFlow reads your Search Console properties and search performance data with read-only access through your own Google sign-in.",
+    "Only if you enable SerpApi with your own key, the keyword you check is sent to serpapi.com and billed to your SerpApi account.",
+    "Nothing is sent to the developer, no analytics are collected and no data is used for advertising."
+  ],
+  "externalServices": [
+    {
+      "host": "searchconsole.googleapis.com",
+      "why": "Google Search Console API: your properties and their search performance, only when you use the Console tab."
+    },
+    {
+      "host": "serpapi.com",
+      "why": "SerpApi, only if you paste your own key and click Fetch Position; billed to your own SerpApi account."
+    }
+  ],
+  "keywords": [
+    "keyword tracking",
+    "rank tracker",
+    "position tracking",
+    "seo",
+    "search console",
+    "keyword research",
+    "serp",
+    "google sheets",
+    "seo report",
+    "competitor tracking",
+    "keyword groups"
+  ],
+  "screenshot": {
+    "open": "showReportSidebar",
+    "setup": [
+      {
+        "fn": "addKeywords",
+        "args": [
+          {
+            "domain": "example.com",
+            "keywords": [
+              "running shoes",
+              "trail running shoes",
+              "women's running shoes",
+              "running shoes for flat feet",
+              "best marathon shoes",
+              "cushioned running shoes",
+              "running shoe size guide",
+              "how to clean running shoes"
+            ]
+          }
+        ]
+      },
+      {
+        "eval": "(function () { var sheet = SpreadsheetApp.getActive().getSheetByName('KeywordFlow Tracking'); sheet.getRange('C2:C8').setValues([[2], [4], [7], [12], [19], [34], [3]]); sheet.getRange('E2:E8').setValue('Example data'); })()"
+      },
+      {
+        "fn": "logPositionCheck",
+        "args": [
+          {
+            "keyword": "running shoes",
+            "domain": "example.com",
+            "status": "ranking",
+            "position": 5,
+            "date": "2026-11-03",
+            "notes": "Example entry"
+          }
+        ]
+      },
+      {
+        "fn": "logPositionCheck",
+        "args": [
+          {
+            "keyword": "running shoes",
+            "domain": "example.com",
+            "status": "ranking",
+            "position": 2,
+            "date": "2026-11-24",
+            "notes": "Example entry"
+          }
+        ]
+      }
+    ]
+  }
+}
